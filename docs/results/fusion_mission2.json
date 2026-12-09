@@ -1,0 +1,165 @@
+{
+  "bag": "/mnt/data2/dear_seungho/bags/mission2",
+  "until_s": 1000000000.0,
+  "frames": 1306,
+  "results": [
+    {
+      "yaw_err_deg": 0.0,
+      "shift_err_m": 0.0,
+      "confirmed": 5,
+      "mean_error_m": 0.174,
+      "max_error_m": 0.236,
+      "gross_errors": 0,
+      "objects": [
+        {
+          "label": "traffic cone",
+          "verdict": "rejected",
+          "why": "it is a traffic cone",
+          "n": 33,
+          "nearest_gt": "traffic_cone",
+          "error_m": 0.226
+        },
+        {
+          "label": "cardboard box",
+          "verdict": "rejected",
+          "why": "it is a cardboard box",
+          "n": 15,
+          "nearest_gt": "cardbox",
+          "error_m": 0.101
+        },
+        {
+          "label": "barrel",
+          "verdict": "rejected",
+          "why": "it is a barrel",
+          "n": 10,
+          "nearest_gt": "barrel",
+          "error_m": 0.101
+        },
+        {
+          "label": "cardboard box",
+          "verdict": "rejected",
+          "why": "it is a cardboard box",
+          "n": 26,
+          "nearest_gt": "pallet",
+          "error_m": 0.205
+        },
+        {
+          "label": "bag",
+          "verdict": "target",
+          "why": "class and color match",
+          "n": 275,
+          "nearest_gt": "red_bag",
+          "error_m": 0.236
+        }
+      ]
+    },
+    {
+      "yaw_err_deg": 2.0,
+      "shift_err_m": 0.0,
+      "confirmed": 6,
+      "mean_error_m": 0.315,
+      "max_error_m": 1.011,
+      "gross_errors": 1,
+      "objects": [
+        {
+          "label": "traffic cone",
+          "verdict": "rejected",
+          "why": "it is a traffic cone",
+          "n": 21,
+          "nearest_gt": "traffic_cone",
+          "error_m": 1.011
+        },
+        {
+          "label": "traffic cone",
+          "verdict": "rejected",
+          "why": "it is a traffic cone",
+          "n": 9,
+          "nearest_gt": "traffic_cone",
+          "error_m": 0.231
+        },
+        {
+          "label": "cardboard box",
+          "verdict": "rejected",
+          "why": "it is a cardboard box",
+          "n": 15,
+          "nearest_gt": "cardbox",
+          "error_m": 0.099
+        },
+        {
+          "label": "barrel",
+          "verdict": "rejected",
+          "why": "it is a barrel",
+          "n": 10,
+          "nearest_gt": "barrel",
+          "error_m": 0.103
+        },
+        {
+          "label": "cardboard box",
+          "verdict": "rejected",
+          "why": "it is a cardboard box",
+          "n": 26,
+          "nearest_gt": "pallet",
+          "error_m": 0.207
+        },
+        {
+          "label": "bag",
+          "verdict": "target",
+          "why": "class and color match",
+          "n": 275,
+          "nearest_gt": "red_bag",
+          "error_m": 0.239
+        }
+      ]
+    },
+    {
+      "yaw_err_deg": 5.0,
+      "shift_err_m": 0.0,
+      "confirmed": 5,
+      "mean_error_m": 0.333,
+      "max_error_m": 0.938,
+      "gross_errors": 1,
+      "objects": [
+        {
+          "label": "traffic cone",
+          "verdict": "rejected",
+          "why": "it is a traffic cone",
+          "n": 31,
+          "nearest_gt": "traffic_cone",
+          "error_m": 0.938
+        },
+        {
+          "label": "cardboard box",
+          "verdict": "rejected",
+          "why": "it is a cardboard box",
+          "n": 12,
+          "nearest_gt": "cardbox",
+          "error_m": 0.137
+        },
+        {
+          "label": "barrel",
+          "verdict": "rejected",
+          "why": "it is a barrel",
+          "n": 9,
+          "nearest_gt": "barrel",
+          "error_m": 0.134
+        },
+        {
+          "label": "cardboard box",
+          "verdict": "rejected",
+          "why": "it is a cardboard box",
+          "n": 25,
+          "nearest_gt": "pallet",
+          "error_m": 0.211
+        },
+        {
+          "label": "bag",
+          "verdict": "target",
+          "why": "class and color match",
+          "n": 275,
+          "nearest_gt": "red_bag",
+          "error_m": 0.243
+        }
+      ]
+    }
+  ]
+}

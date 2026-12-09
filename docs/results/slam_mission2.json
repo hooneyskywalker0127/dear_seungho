@@ -1,0 +1,23 @@
+{
+  "bag": "/mnt/data2/dear_seungho/bags/mission2",
+  "results": {
+    "FAST-LIO2 (LiDAR + IMU)": {
+      "ate_rmse_m": 0.054,
+      "max_m": 0.264,
+      "path_m": 96.5,
+      "poses": 3823,
+      "rmse_maze_m": 0.04,
+      "rmse_curb_rubble_hall_m": 0.06,
+      "rmse_stairs_and_upper_m": 0.06
+    },
+    "KISS-ICP (LiDAR only)": {
+      "ate_rmse_m": 0.078,
+      "max_m": 0.147,
+      "path_m": 96.7,
+      "poses": 3993,
+      "rmse_maze_m": 0.055,
+      "rmse_curb_rubble_hall_m": 0.093,
+      "rmse_stairs_and_upper_m": 0.086
+    }
+  }
+}

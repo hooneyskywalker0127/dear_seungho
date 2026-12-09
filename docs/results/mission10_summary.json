@@ -1,0 +1,26 @@
+{
+  "state": "DONE",
+  "report": "FOUND target at map (16.61, 4.21, 2.11)",
+  "falls": 0,
+  "path_length_m": 170.29,
+  "samples": 633,
+  "mission_time_s": 632.2,
+  "time_to_find_s": 354.3,
+  "ate_rmse_first_pose_m": 0.557,
+  "ate_rmse_m": 0.051,
+  "map_tilt_deg": 2.63,
+  "target_est_map": [
+    16.545,
+    4.074,
+    2.106
+  ],
+  "target_gt_map": [
+    16.515,
+    4.206,
+    1.352
+  ],
+  "target_error_m": 0.133,
+  "target_error_first_pose_m": 0.766,
+  "final_dist_to_start_m": 0.08,
+  "success": true
+}

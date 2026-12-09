@@ -1,0 +1,171 @@
+{
+  "bag": "/mnt/data2/dear_seungho/bags/mission1",
+  "until_s": 168.0,
+  "frames": 546,
+  "results": [
+    {
+      "yaw_err_deg": 0.0,
+      "shift_err_m": 0.0,
+      "confirmed": 4,
+      "matched": 4,
+      "mean_error_m": 0.144,
+      "objects": [
+        {
+          "label": "traffic cone",
+          "verdict": "rejected",
+          "why": "it is a traffic cone",
+          "n": 16,
+          "nearest_gt": "traffic_cone",
+          "error_m": 0.21
+        },
+        {
+          "label": "cardboard box",
+          "verdict": "rejected",
+          "why": "it is a cardboard box",
+          "n": 9,
+          "nearest_gt": "cardbox",
+          "error_m": 0.133
+        },
+        {
+          "label": "fire extinguisher",
+          "verdict": "rejected",
+          "why": "red, but it is a fire extinguisher",
+          "n": 8,
+          "nearest_gt": "fire_extinguisher",
+          "error_m": 0.088
+        },
+        {
+          "label": "barrel",
+          "verdict": "rejected",
+          "why": "it is a barrel",
+          "n": 6,
+          "nearest_gt": "barrel",
+          "error_m": 0.147
+        }
+      ]
+    },
+    {
+      "yaw_err_deg": 1.0,
+      "shift_err_m": 0.0,
+      "confirmed": 4,
+      "matched": 4,
+      "mean_error_m": 0.144,
+      "objects": [
+        {
+          "label": "traffic cone",
+          "verdict": "rejected",
+          "why": "it is a traffic cone",
+          "n": 13,
+          "nearest_gt": "traffic_cone",
+          "error_m": 0.209
+        },
+        {
+          "label": "cardboard box",
+          "verdict": "rejected",
+          "why": "it is a cardboard box",
+          "n": 9,
+          "nearest_gt": "cardbox",
+          "error_m": 0.124
+        },
+        {
+          "label": "fire extinguisher",
+          "verdict": "rejected",
+          "why": "red, but it is a fire extinguisher",
+          "n": 8,
+          "nearest_gt": "fire_extinguisher",
+          "error_m": 0.102
+        },
+        {
+          "label": "barrel",
+          "verdict": "rejected",
+          "why": "it is a barrel",
+          "n": 6,
+          "nearest_gt": "barrel",
+          "error_m": 0.143
+        }
+      ]
+    },
+    {
+      "yaw_err_deg": 2.0,
+      "shift_err_m": 0.0,
+      "confirmed": 4,
+      "matched": 3,
+      "mean_error_m": 0.11,
+      "objects": [
+        {
+          "label": "traffic cone",
+          "verdict": "rejected",
+          "why": "it is a traffic cone",
+          "n": 10,
+          "nearest_gt": "traffic_cone",
+          "error_m": 1.035
+        },
+        {
+          "label": "cardboard box",
+          "verdict": "rejected",
+          "why": "it is a cardboard box",
+          "n": 9,
+          "nearest_gt": "cardbox",
+          "error_m": 0.098
+        },
+        {
+          "label": "fire extinguisher",
+          "verdict": "rejected",
+          "why": "red, but it is a fire extinguisher",
+          "n": 8,
+          "nearest_gt": "fire_extinguisher",
+          "error_m": 0.089
+        },
+        {
+          "label": "barrel",
+          "verdict": "rejected",
+          "why": "it is a barrel",
+          "n": 6,
+          "nearest_gt": "barrel",
+          "error_m": 0.143
+        }
+      ]
+    },
+    {
+      "yaw_err_deg": 5.0,
+      "shift_err_m": 0.0,
+      "confirmed": 4,
+      "matched": 4,
+      "mean_error_m": 0.438,
+      "objects": [
+        {
+          "label": "traffic cone",
+          "verdict": "rejected",
+          "why": "it is a traffic cone",
+          "n": 14,
+          "nearest_gt": "traffic_cone",
+          "error_m": 0.939
+        },
+        {
+          "label": "cardboard box",
+          "verdict": "rejected",
+          "why": "it is a cardboard box",
+          "n": 9,
+          "nearest_gt": "cardbox",
+          "error_m": 0.244
+        },
+        {
+          "label": "fire extinguisher",
+          "verdict": "rejected",
+          "why": "red, but it is a fire extinguisher",
+          "n": 8,
+          "nearest_gt": "fire_extinguisher",
+          "error_m": 0.4
+        },
+        {
+          "label": "barrel",
+          "verdict": "rejected",
+          "why": "it is a barrel",
+          "n": 6,
+          "nearest_gt": "barrel",
+          "error_m": 0.168
+        }
+      ]
+    }
+  ]
+}

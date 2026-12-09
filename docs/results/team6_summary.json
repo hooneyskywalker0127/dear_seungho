@@ -1,0 +1,32 @@
+{
+  "state": "DONE",
+  "report": "FOUND target at map (16.22, 4.70, 2.26)",
+  "falls": 0,
+  "path_length_m": 185.81,
+  "samples": 825,
+  "mission_time_s": 824.5,
+  "time_to_find_s": 364.8,
+  "ate_rmse_first_pose_m": 0.715,
+  "ate_rmse_m": 0.032,
+  "map_tilt_deg": 3.09,
+  "target_est_map": [
+    16.172,
+    4.716,
+    2.329
+  ],
+  "target_gt_map": [
+    16.406,
+    4.642,
+    1.357
+  ],
+  "target_error_m": 0.173,
+  "target_error_first_pose_m": 1.002,
+  "responder_state": "ARRIVED",
+  "responder_falls": 0,
+  "responder_arrival_s": 551.5,
+  "responder_travel_s": 186.6,
+  "responder_dist_to_target_m": 2.52,
+  "team_success": true,
+  "final_dist_to_start_m": 0.12,
+  "success": true
+}

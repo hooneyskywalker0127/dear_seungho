@@ -1,0 +1,9 @@
+logs/
+out/
+__pycache__/
+build/
+install/
+log/
+*.bag
+ros2_ws/src/third_party/
+outputs/

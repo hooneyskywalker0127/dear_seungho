@@ -1,0 +1,57 @@
+# FAST-LIO2 config for the simulated Go2: 64-beam 360 deg lidar on /points (10 Hz, frame lidar_link),
+# IMU on /imu (50 Hz, frame base_link). See scripts/eval_ate.py for the accuracy check.
+/**:
+    ros__parameters:
+        feature_extract_enable: false
+        point_filter_num: 1              # unused by the lidar_type 5 path (all points kept, then voxel filtered)
+        max_iteration: 4
+        filter_size_surf: 0.2            # scan voxel; 0.1 was less robust when the robot hit the curb
+        filter_size_map: 0.1             # must be < wall thickness (0.15 m): with 0.2 the two faces of a wall
+                                         # merge in the map and every new corridor is pulled sideways (~5 cm each)
+        cube_side_length: 200.0
+        runtime_pos_log_enable: false
+        map_file_path: ""
+
+        common:
+            lid_topic: "/points"
+            imu_topic: "/imu"
+            time_sync_en: false          # both topics are stamped with sim time
+            time_offset_lidar_to_imu: 0.0
+
+        preprocess:
+            # 5 = none of AVIA(1)/VELO16(2)/OUST64(3)/MID360(4) -> default_handler: plain x,y,z,intensity,
+            # per-point time = 0 (no de-skew). The simulated scan is instantaneous and its `time` field is
+            # all zero; the velodyne handler (2) would then INVENT per-point times from the azimuth and
+            # de-skew a cloud that has no motion distortion.
+            lidar_type: 5
+            scan_line: 64
+            scan_rate: 10
+            timestamp_unit: 0            # irrelevant for lidar_type 5
+            blind: 0.3
+
+        mapping:
+            acc_cov: 1.0                 # walking quadruped: accel std 3-5 m/s^2, impact spikes; 0.1 drifts 2x more
+            gyr_cov: 0.1
+            b_acc_cov: 0.0001
+            b_gyr_cov: 0.0001
+            fov_degree: 360.0
+            det_range: 30.0
+            gravity_align: true          # (our patch) level camera_init with the accel mean at start-up;
+                                         # upstream leaves it tilted like the body at that instant
+            extrinsic_est_en: false
+            # LiDAR in the IMU(base_link) frame = the /tf_static value. (An earlier simulator bug published the
+            # cloud at the base_link origin; that was fixed in sim/run_sim.py on 2026-12-09, so this is the real offset.)
+            extrinsic_T: [0.20, 0.0, 0.12]   # base_link(IMU) 기준 LiDAR 위치. sim/run_sim.py 의 LIDAR_POS 와 같아야 한다
+            extrinsic_R: [1., 0., 0.,
+                          0., 1., 0.,
+                          0., 0., 1.]
+
+        publish:
+            path_en: true
+            scan_publish_en: true
+            dense_publish_en: false      # /cloud_registered = voxel-downsampled scan in camera_init
+            scan_bodyframe_pub_en: true  # /cloud_registered_body = scan in body (IMU = base_link) frame
+
+        pcd_save:
+            pcd_save_en: false
+            interval: -1
