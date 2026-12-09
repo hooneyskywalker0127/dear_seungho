@@ -25,6 +25,10 @@ parser.add_argument("--policy", default=None, help="보행 정책 체크포인�
 parser.add_argument("--descend", action="store_true", help="selftest를 2층에서 시작해 계단을 내려오는 경로로")
 parser.add_argument("--jitter", action="store_true", help="selftest 명령에 흔들림을 섞는다 (Nav2 제어기의 들쭉날쭉한 명령 흉내)")
 parser.add_argument("--collapse-at", type=float, default=None, help="시험용: 이 시각[초]에 다리를 접어 일부러 주저앉힌다 (복구 동작 점검)")
+parser.add_argument("--route", default=None, help='selftest 경로를 직접 준다: "x,y;x,y;..." (첫 점에서 둘째 점을 보고 출발)')
+parser.add_argument("--occlude", type=float, default=None, help="인지 시험용: 가방 앞(남쪽)에 가방 폭의 이 비율(0~1)을 가리는 판을 세운다")
+parser.add_argument("--slick", type=float, default=None, help="돌발 상황: 1층 통로에 마찰계수가 이 값인 미끄러운 바닥(쏟아진 기름)을 깐다")
+parser.add_argument("--shutter", action="store_true", help="돌발 상황: 로봇이 홀에 들어서면 계단으로 가는 길에 셔터가 내려오고, 2층에 올라가 있는 동안 다시 열린다")
 parser.add_argument("--no-ros", action="store_true")
 AppLauncher.add_app_launcher_args(parser)
 args = parser.parse_args()
@@ -37,7 +41,7 @@ import torch
 from rsl_rl.runners import OnPolicyRunner
 
 import isaaclab.sim as sim_utils
-from isaaclab.assets import AssetBaseCfg
+from isaaclab.assets import AssetBaseCfg, RigidObjectCfg
 from isaaclab.envs import ManagerBasedRLEnv
 from isaaclab.sensors import CameraCfg, ImuCfg, MultiMeshRayCasterCfg, patterns
 from isaaclab.terrains import SubTerrainBaseCfg, TerrainGeneratorCfg
@@ -88,16 +92,36 @@ class WarehouseTerrainCfg(SubTerrainBaseCfg):
     function = warehouse.terrain_fn
 
 
-def _spawn_walls(prim_path, cfg, translation=None, orientation=None, **kwargs):
-    create_prim_from_mesh(prim_path, warehouse.walls_mesh(),
-                          visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.55, 0.57, 0.62), roughness=0.8),
-                          physics_material=sim_utils.RigidBodyMaterialCfg())
+ROUTE = [tuple(float(v) for v in p.split(",")) for p in args.route.split(";")] if args.route else None
+BAG_XY = warehouse.PROPS["red_bag"][1]
+BAG_W = warehouse.PROPS["red_bag"][5][1]   # 남쪽에서 본 가방의 폭 (가방이 90도 돌아가 있어 y 치수가 x 방향)
+SLICK_BOX = (6.6, 9.9, -0.5, 1.5)          # 미끄러운 바닥 x0, x1, y0, y1: 북동 구역에서 홀로 나오는 통로 전체 폭
+# 셔터: 홀에서 계단으로 가는 지름길(2층 플랫폼 모서리 옆)을 x 1.9~5.1 구간에서 막는다. 서쪽 0.1~1.9 는 열려 있어 돌아갈 수 있다
+SHUTTER_POS = (3.5, -3.0)
+SHUTTER_SIZE = (3.2, 0.15, 1.2)
+# 정적 메시: prim 경로 -> (trimesh, 색, 마찰계수 또는 None=기본)
+MESHES = {"/World/walls": (warehouse.walls_mesh, (0.55, 0.57, 0.62), None)}
+OCCLUDER = None
+if args.occlude:  # 가방 서쪽 끝에서부터 폭의 일정 비율을 가린다. 가방(높이 0.42)보다 높아 세로로는 전부 가린다
+    x0 = BAG_XY[0] - BAG_W / 2
+    OCCLUDER = (x0 - 0.3, x0 + args.occlude * BAG_W, BAG_XY[1] - 0.68, BAG_XY[1] - 0.63, warehouse.PLAT_Z, warehouse.PLAT_Z + 0.7)
+    MESHES["/World/props/occluder"] = (lambda: warehouse._box(*OCCLUDER), (0.45, 0.45, 0.5), None)
+if args.slick:   # 4 mm 판: LiDAR·높이 스캔에는 안 보인다 (실제 기름도 LiDAR에 안 보인다)
+    MESHES["/World/slick"] = (lambda: warehouse._box(*SLICK_BOX, warehouse.CURB_H, warehouse.CURB_H + 0.004), (0.05, 0.08, 0.2), args.slick)
+
+
+def _spawn_mesh(prim_path, cfg, translation=None, orientation=None, **kwargs):
+    mesh_fn, color, friction = MESHES[prim_path]
+    mat = sim_utils.RigidBodyMaterialCfg() if friction is None else sim_utils.RigidBodyMaterialCfg(
+        static_friction=friction, dynamic_friction=friction, friction_combine_mode="min")
+    create_prim_from_mesh(prim_path, mesh_fn(), physics_material=mat,
+                          visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=color, roughness=0.8 if friction is None else 0.1))
     return get_current_stage().GetPrimAtPath(prim_path)
 
 
 @configclass
-class WallsSpawnCfg(sim_utils.SpawnerCfg):
-    func = _spawn_walls
+class MeshSpawnCfg(sim_utils.SpawnerCfg):
+    func = _spawn_mesh
 
 
 def _spawn_prop(prim_path, cfg, translation=None, orientation=None, **kwargs):
@@ -131,6 +155,8 @@ def make_env_cfg():
     syaw = warehouse.START[2]
     if args.descend:
         sx, sy, syaw = 8.0, warehouse.STAIR_YC, np.pi
+    if ROUTE:
+        (sx, sy), syaw = ROUTE[0], float(np.arctan2(ROUTE[1][1] - ROUTE[0][1], ROUTE[1][0] - ROUTE[0][0]))
     dx, dy = sx - warehouse.START[0], sy - warehouse.START[1]
     dz = warehouse.floor_z(sx, sy)
     cfg.events.reset_base.params["pose_range"] = {"x": (dx, dx), "y": (dy, dy), "z": (dz, dz), "yaw": (syaw, syaw)}
@@ -140,7 +166,16 @@ def make_env_cfg():
     cfg.observations.policy.enable_corruption = True
 
     # 벽·선반: 밟는 면(/World/ground)과 분리. 높이 스캔에는 안 잡히고 충돌·LiDAR에는 잡힌다
-    cfg.scene.walls = AssetBaseCfg(prim_path="/World/walls", spawn=WallsSpawnCfg())
+    for i, path in enumerate(MESHES):
+        setattr(cfg.scene, f"mesh{i}", AssetBaseCfg(prim_path=path, spawn=MeshSpawnCfg()))
+    lidar_targets = ["/World/ground", "/World/walls", MultiMeshRayCasterCfg.RaycastTargetCfg(prim_expr="/World/props/.*")]
+    if args.shutter:  # 움직이는 장애물: 물리 엔진이 위치를 정하는 강체(외력 안 받음). 처음에는 바닥 아래에 숨겨 둔다
+        cfg.scene.shutter = RigidObjectCfg(
+            prim_path="/World/shutter", init_state=RigidObjectCfg.InitialStateCfg(pos=(*SHUTTER_POS, -3.0)),
+            spawn=sim_utils.MeshCuboidCfg(size=SHUTTER_SIZE, rigid_props=sim_utils.RigidBodyPropertiesCfg(kinematic_enabled=True),
+                                          collision_props=sim_utils.CollisionPropertiesCfg(),
+                                          visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.8, 0.6, 0.1))))
+        lidar_targets.append(MultiMeshRayCasterCfg.RaycastTargetCfg(prim_expr="/World/shutter", track_mesh_transforms=True))
     # 물체들: Isaac 실물 에셋 (정적 충돌체)
     for name, (usd, (x, y), z0, yaw, dz, _) in warehouse.PROPS.items():
         h = np.radians(yaw) / 2
@@ -156,7 +191,7 @@ def make_env_cfg():
         pattern_cfg=patterns.LidarPatternCfg(
             channels=LIDAR_CHANNELS, vertical_fov_range=LIDAR_VFOV,
             horizontal_fov_range=(0.0, 360.0), horizontal_res=LIDAR_HRES),
-        mesh_prim_paths=["/World/ground", "/World/walls", MultiMeshRayCasterCfg.RaycastTargetCfg(prim_expr="/World/props/.*")],
+        mesh_prim_paths=lidar_targets,
     )
     cfg.scene.front_cam = CameraCfg(
         prim_path="{ENV_REGEX_NS}/Robot/base/front_cam", update_period=0.02 * SENSOR_EVERY,
@@ -292,9 +327,13 @@ def main():
         w, x, y, z = CAM_QUAT_WXYZ
         ros = RosBridge(LIDAR_POS, CAM_POS, (x, y, z, w), LIDAR_VFOV, LIDAR_CHANNELS)
         ros.publish_gt_info({"start": list(warehouse.START), "target": warehouse.TARGET,
-                             "props": {n: warehouse.prop_center(n).tolist() for n in warehouse.PROPS}})
+                             "props": {n: warehouse.prop_center(n).tolist() for n in warehouse.PROPS},
+                             "occluder": OCCLUDER, **({"shutter": SHUTTER_POS} if args.shutter else {})})
 
-    route = warehouse.WAYPOINTS
+    route = ROUTE[1:] if ROUTE else warehouse.WAYPOINTS
+    feet = raw.scene["contact_forces"]
+    foot_ids = [feet.find_bodies(f"{leg}_foot")[0][0] for leg in ("FL", "FR", "RL", "RR")] if args.robot == "go2" else []
+    shutter_state = "open"   # open -> closed -> reopened
     if args.descend:  # 2층 -> 계단 위 -> 계단 아래 -> 1층 홀
         route = [(warehouse.PLAT_X0 + 0.7, warehouse.STAIR_YC), (0.8, warehouse.STAIR_YC), (0.8, -5.0)]
     wp_i, wp_t0, falls, fallen = args.start_wp, 0.0, 0, False
@@ -386,6 +425,18 @@ def main():
             print(f"[sim] 넘어짐 #{falls}  t={t:.1f}s  위치=({pos[0]:.2f}, {pos[1]:.2f}, {pos[2]:.2f})", flush=True)
         fallen = tipped
 
+        if args.shutter:  # 셔터: 로봇이 홀에 들어서면 닫히고, 2층에 올라가 있는 동안 다시 열린다
+            close = shutter_state == "open" and pos[0] < 6.0 and -1.5 < pos[1] < 0.5 and pos[0] > 0.5
+            reopen = shutter_state == "closed" and pos[2] > warehouse.PLAT_Z + 0.2 and pos[1] > -7.0
+            if close or reopen:
+                shutter_state = "closed" if close else "reopened"
+                z = warehouse.CURB_H + SHUTTER_SIZE[2] / 2 if close else -3.0
+                raw.scene["shutter"].write_root_pose_to_sim(
+                    torch.tensor([[*SHUTTER_POS, z, 1.0, 0.0, 0.0, 0.0]], device=raw.device))
+                print(f"[sim] 셔터 {shutter_state}  t={t:.1f}s  로봇=({pos[0]:.2f}, {pos[1]:.2f})", flush=True)
+                if ros:
+                    ros.publish_event(f"shutter {shutter_state}")
+
         cmd = shape(cmd, robot.data, raw.scene["height_scanner"])
         cmd_term.vel_command_b[0] = torch.tensor(cmd, device=raw.device, dtype=torch.float)
         if second:
@@ -422,6 +473,10 @@ def main():
             ros.publish_state(t, pos, quat, robot.data.root_lin_vel_b[0].cpu().numpy(),
                               robot.data.root_ang_vel_b[0].cpu().numpy(),
                               imu.data.ang_vel_b[0].cpu().numpy(), imu.data.lin_acc_b[0].cpu().numpy())
+            if foot_ids:  # 다리 오도메트리용: 관절 엔코더와 발 접촉력 (실물 Go2 에도 있는 센서)
+                ros.publish_legs(t, robot.data.joint_names, robot.data.joint_pos[0].cpu().numpy(),
+                                 robot.data.joint_vel[0].cpu().numpy(),
+                                 feet.data.net_forces_w[0, foot_ids].norm(dim=1).cpu().numpy())
             if step % SENSOR_EVERY == 0:
                 ros.publish_points(t, lidar_points(lidar, robot.data, LIDAR_POS, raw.device))
                 ros.publish_image(t, cam.data.output["rgb"][0, ..., :3].cpu().numpy(),

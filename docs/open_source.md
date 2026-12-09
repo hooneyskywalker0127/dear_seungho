@@ -49,6 +49,7 @@ curl -f -o sim/policy/go2_rough.pt \
 | trimesh | 맵(창고) 메시 생성 | https://github.com/mikedh/trimesh | env_isaaclab에 설치된 버전 | MIT | 사용 중 |
 | ROS 2 Jazzy | 노드 간 통신 | https://docs.ros.org/en/jazzy | Jazzy | Apache-2.0 | 사용 중 |
 | Nav2 | 경로 계획(NavFn) · 추종(MPPI) · 복구 동작 | https://github.com/ros-navigation/navigation2 | Jazzy apt | Apache-2.0 등 | 사용 중 |
+| robot_localization | EKF. 다리 오도메트리 속도와 IMU 융합 (`config/ekf.yaml`) | https://github.com/cra-ros-pkg/robot_localization | Jazzy apt | BSD-3-Clause | 사용 중 |
 | FAST-LIO2 | LiDAR-관성 SLAM | https://github.com/hku-mars/FAST_LIO (ROS2 브랜치) | 커밋 `cc3c9e8` + 우리 패치(`ros2_ws/patches/fast_lio_no_livox_jazzy.patch`: Livox 의존성 제거, Jazzy 빌드, 시작 시 중력 정렬 옵션) | GPL-2.0 | 사용 중. `scripts/fetch_third_party.sh`로 받는다 |
 | KISS-ICP | LiDAR만 쓰는 SLAM. FAST-LIO2와의 비교 기준 (`scripts/slam_compare.py`) | https://github.com/PRBonn/kiss-icp | 1.3.0 (pip) | MIT | 비교 실험에 사용 |
 | YOLO-World (Ultralytics 구현) | 문장으로 지정하는 물체 검출 | https://github.com/ultralytics/ultralytics , 원 논문 구현 https://github.com/AILab-CVC/YOLO-World | ultralytics 8.4.230, torch 2.15 (cu13) | AGPL-3.0 | 사용 중 (별도 venv) |

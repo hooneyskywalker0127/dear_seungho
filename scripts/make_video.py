@@ -38,6 +38,7 @@ p.add_argument("--speed", type=float, default=4.0)
 p.add_argument("--summary", default=None)
 p.add_argument("--target", default="red bag")
 p.add_argument("--team", action="store_true", help="이종 협업 실행(Go2 정찰 + ANYmal 지원)용 제목·자막")
+p.add_argument("--events", action="store_true", help="돌발 상황 실행(미끄러운 바닥, 셔터)용 제목")
 p.add_argument("--max-seconds", type=float, default=0, help="시뮬 시간 이만큼만 (0=전부). 빠른 확인용")
 args = p.parse_args()
 
@@ -82,6 +83,12 @@ CAPTIONS = {  # (상태 또는 구역) -> (제목, 보충)
     "RETURN": ("Reports the 3D position and walks back to the start", "Using the map it built on the way in."),
     "HANDOVER": ("Scout holds position at the target while the responder walks in",
                  "The ANYmal gets only the target coordinates. It localises with its own FAST-LIO2 and plans on its own map."),
+    "SLIP": ("Slippery floor: leg odometry sees the feet slide - Nav2 speed limit lowered",
+             "Joint encoders + foot contacts give a body velocity per stance foot. Feet that disagree are down-weighted in the EKF."),
+    "SHUT": ("A shutter closes on the planned route - the map marks the new wall and Nav2 replans",
+             "The traversability map is rebuilt from every LiDAR scan, so a new obstacle becomes a wall within a second."),
+    "OPEN": ("The shutter has reopened - the map clears it once the robot sees empty floor there",
+             "A blocked cell is cleared only when it is seen up close as flat floor at the robot's own level."),
     "ABORT": ("Return aborted", ""),
     "DONE": ("Mission complete", ""),
 }
@@ -97,6 +104,7 @@ class State:
         self.dist, self.free_m2, self.t0 = 0.0, 0.0, None
         self.caption_key, self.caption_no, self.seen_keys = "maze", 1, ["maze"]
         self.pose_b, self.trail_b, self.mission_b = None, [], ""
+        self.event, self.event_t, self.slip_t, self.slip_count, self.slip_on = "", -1e9, -1e9, 0, False
 
 
 S = State()
@@ -145,6 +153,13 @@ def to_pil(m):
     return Image.fromarray(a[..., ::-1] if m.encoding == "bgr8" else a)
 
 
+def on_slip(m):
+    if m.data:
+        S.slip_t = S.t
+        S.slip_count += not S.slip_on
+    S.slip_on = m.data
+
+
 def on_state(m):
     S.mission = m.data
     if m.data == "EXPLORE" and S.t0 is None:
@@ -159,6 +174,8 @@ HANDLERS = {
     "/chase/image_raw": lambda m: setattr(S, "chase", to_pil(m)),
     "/detections/image": lambda m: setattr(S, "cam", to_pil(m)),
     "/mission/state": on_state,
+    "/gt/event": lambda m: (setattr(S, "event", m.data), setattr(S, "event_t", S.t)),
+    "/leg_odom/slip": on_slip,
     "/mission/report": lambda m: setattr(S, "report", m.data),
     "/b/mission/state": lambda m: setattr(S, "mission_b", m.data),
     "/gt/odom": lambda m: setattr(S, "gt", (m.pose.pose.position.x, m.pose.pose.position.y, m.pose.pose.position.z)),
@@ -226,7 +243,8 @@ def render():
     # --- 상태 정보
     ix, iy = INFO_XY
     lines = [f"mission state   {S.mission}" + (f"  |  ANYmal {S.mission_b or 'STANDBY'}" if S.pose_b else ""), f"mission time    {S.t - S.t0:5.0f} s" if S.t0 is not None else "mission time        - ",
-             f"distance        {S.dist:5.1f} m", f"mapped walkable {S.free_m2:5.0f} m2", "", "objects seen:"]
+             f"distance        {S.dist:5.1f} m", f"mapped walkable {S.free_m2:5.0f} m2",
+             f"slip alarms     {S.slip_count:5d}" if args.events else "", "objects seen:"]
     for i, s in enumerate(lines):
         d.text((ix, iy + i * 24), s, font=font(17), fill=(210, 210, 210))
     y0 = iy + len(lines) * 24 + 4
@@ -259,6 +277,10 @@ def card(lines):
 
 def update_caption():
     key = S.mission if S.mission in ("APPROACH", "HANDOVER", "RETURN", "DONE", "ABORT") else (zone_of(*S.gt) if S.gt else "maze")
+    if S.t - S.event_t < 40.0 and S.event.startswith("shutter"):   # 돌발 상황 자막이 우선
+        key = "SHUT" if S.event.endswith("closed") else "OPEN"
+    elif S.t - S.slip_t < 4.0:
+        key = "SLIP"
     if key != S.caption_key:
         if key not in S.seen_keys:
             S.seen_keys.append(key)
@@ -289,6 +311,14 @@ if args.team:
         ("The robots share one thing: the target coordinates. Each localises and plans with its own LiDAR.", font(22), grey, 12),
         ("Isaac Sim, both robots in one scene  -  FAST-LIO2 x2, Nav2 x2, YOLO-World  -  ROS 2", font(20), (120, 120, 120), 12),
     ]), 6.0)
+elif args.events:
+    emit(card([
+        (f"Find the {args.target}. Things go wrong on the way.", F_TITLE, white, 40),
+        ("Same mission, same robot (Unitree Go2), same autonomy stack. Two things the robot is not told about:", font(22), grey, 12),
+        ("1. A spill makes the floor slippery (friction 0.15). LiDAR and camera cannot see it - the legs can.", font(22), grey, 12),
+        ("2. A shutter closes across the route while the robot is walking towards it, and reopens later.", font(22), grey, 12),
+        ("Leg odometry + robot_localization EKF  -  FAST-LIO2  -  online traversability map  -  Nav2 replanning  -  ROS 2", font(20), (120, 120, 120), 12),
+    ]), 7.0)
 else:
     emit(card([
         (f"Find the {args.target}.", F_TITLE, white, 40),
@@ -330,8 +360,9 @@ if args.summary:
             ("SLAM trajectory error (ATE RMSE) vs simulator truth", "ate_rmse_m", "m"), ("falls (scout)", "falls", ""),
             ("responder: walking time from report to arrival", "responder_travel_s", "s"),
             ("responder: stopping distance from the true target", "responder_dist_to_target_m", "m"),
-            ("falls (responder)", "responder_falls", "")]
+            ("falls (responder)", "responder_falls", ""), ("slippery-floor alarms raised by leg odometry", "slippery_floor_alarms", "")]
     end += [(f"{name}:  {s[k]} {unit}", font(22), grey, 10) for name, k, unit in rows if k in s]
+    end += [(f"{e['event']}:  {e['after_s']} s after the shutter moved", font(22), grey, 10) for e in s.get("events", []) if "after_s" in e]
 else:
     end += [(S.report, font(26, True), white, 22)]
 end += [("", font(10), grey, 20),

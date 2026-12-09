@@ -2,7 +2,7 @@ from glob import glob
 
 from setuptools import setup
 
-NODES = ["odom_tf_node", "terrain_node", "explore_node", "detect_fuse_node", "mission_node", "eval_node"]
+NODES = ["odom_tf_node", "terrain_node", "explore_node", "detect_fuse_node", "mission_node", "eval_node", "leg_odom_node"]
 
 setup(
     name="seungho",

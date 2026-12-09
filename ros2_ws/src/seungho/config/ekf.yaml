@@ -1,0 +1,17 @@
+# robot_localization EKF: 다리 오도메트리(속도, 공분산은 미끄러짐에 따라 변함) + IMU 융합.
+# 출력 /leg_odom/odom 은 LiDAR 없이 관절·접촉·IMU 만으로 낸 위치다. TF 는 내지 않는다 (주행은 FAST-LIO2 위치를 쓴다).
+# 순서: x y z / roll pitch yaw / vx vy vz / vroll vpitch vyaw / ax ay az
+leg_ekf:
+  ros__parameters:
+    frequency: 50.0
+    two_d_mode: false
+    publish_tf: false
+    odom_frame: leg_odom
+    base_link_frame: base_link
+    world_frame: leg_odom
+    twist0: leg_odom/twist
+    twist0_config: [false, false, false, false, false, false, true, true, true, false, false, false, false, false, false]
+    # IMU: 기울기(roll, pitch)와 각속도, 가속도. yaw 는 절대값을 쓰지 않고 각속도를 적분한다 (나침반이 없다고 가정)
+    imu0: imu
+    imu0_config: [false, false, false, true, true, false, false, false, false, true, true, true, true, true, true]
+    imu0_remove_gravitational_acceleration: true

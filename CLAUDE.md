@@ -63,7 +63,7 @@ for f in ros2_ws/src/seungho/seungho/*_node.py; do python3 $f; done   # 노드�
 
 ## 현재 상태
 
-(최종 갱신: 2026-12-09 11:15경)
+(최종 갱신: 2026-12-09 18:30경)
 
 | 항목 | 상태 | 근거 |
 |---|---|---|
@@ -73,7 +73,11 @@ for f in ros2_ws/src/seungho/seungho/*_node.py; do python3 $f; done   # 노드�
 | 퓨전 정확도·캘리브레이션 민감도 | 완료 | `docs/results/fusion_mission2.json` |
 | SLAM 비교 (FAST-LIO2 대 KISS-ICP) | 완료 | `docs/results/slam_mission2.json` |
 | 반복 실행 통계 | **유효 13회 중 성공 4, 넘어졌지만 완주 2, 실패 7.** 보행 실패 6(계단·난간 낙상, 주저앉음), 경로 계획·탐사 3 | `docs/results/runs_single.md` |
-| 영상 2편 + 설명문 | 완료 | `/home/sehoon/Desktop/참고/영상보관/ds/12/1209/` |
+| 다리 오도메트리 + 미끄러짐 감지 + EKF | 완료 | `leg_odom_node.py`, `config/ekf.yaml`, `docs/results/leg_odom_*.json` |
+| 돌발 상황 (미끄러운 바닥, 셔터) 전체 미션 | **성공 1회** (반복 통계 없음) | `docs/results/event1_summary.json`, 영상 |
+| 인지 수치화 (오검출·미검출·가려짐·확정 N) | 완료 | `docs/results/perception_*.json` |
+| 3D 지도 그림 | 완료 | `docs/img/slam_map3d.png` |
+| 영상 3편 + 설명문 | 완료 | `/home/sehoon/Desktop/참고/영상보관/ds/12/1209/` |
 | 문서 | README, abstract.md(면접용 요약), docs/interview_qa.md, docs/open_source.md, docs/collaboration.md | |
 
 ### 다음 할 일 (위에서부터)
@@ -86,7 +90,9 @@ for f in ros2_ws/src/seungho/seungho/*_node.py; do python3 $f; done   # 노드�
 2. 협업 반복 통계 (`SIM_ARGS="--second anymal_d" DUR=2600 scripts/batch_runs.sh 3 runs_team team:=true`). 아직 한 번의 깨끗한 실행뿐이다.
 3. 협업 개선: ANYmal 정지 위치 오차(2.5~4.4m)는 두 지도의 정합이 필요. 두 로봇이 서로를 LiDAR로 보게 하기.
 4. 다른 명령으로 일반화 시연 (`scripts/stack.sh target:="traffic cone"`). 미검증.
-5. 커밋은 사용자가 요청할 때만. **지금은 전부 미커밋 상태다.**
+5. 돌발 상황 미션 반복 통계 (`SIM_ARGS="--slick 0.15 --shutter"`). 아직 한 번뿐이다.
+6. 다리 EKF 출력(`/leg_odom/odom`)은 평가만 하고 주행에는 안 쓴다. SLAM과 합치려면 FAST-LIO2 쪽 수정이 필요.
+7. 커밋은 사용자가 요청할 때만.
 
 지금 쓰는 보행 정책: `sim/policy/go2_rough_v2.pt` (2050회차). 재학습 방법은 `docs/open_source.md`.
 
@@ -144,6 +150,16 @@ rosbag은 `/mnt/data2/dear_seungho/bags/` 에 근거가 되는 세 개만 남겼
 - 로봇이 서 있는 자리는 지도에서 장애물 판정을 지운다 (안 그러면 Nav2가 "출발점이 장애물"이라며 계획 실패).
 - 두 로봇을 같이 돌리면 시뮬이 실시간의 약 0.55배. `live_test.sh` 시간 제한을 2600초 이상으로.
 - 시뮬 IMU에 작은 잡음을 넣는다 (`sim/ros_bridge.py`). 
+
+돌발 상황·다리 오도메트리
+- 시뮬 인자: `--slick <마찰>`(미끄러운 판, `SLICK_BOX`), `--shutter`(로봇이 다가오면 닫히고 2층에 오르면 열림), `--occlude <비율>`(가방 가림판), `--route "x,y;..."`(selftest 경로). 마찰을 바꾸는 것은 바닥이지 로봇이 아니다.
+- 셔터는 x 1.9~5.1 을 막는다. 자연스러운 경로가 플랫폼 모서리(x≈4.7)를 끼고 돌기 때문에 서쪽(0.1~3.4)만 막으면 경로가 안 바뀐다.
+- 발 접촉 기준은 40 N. 20~40 N 은 발을 딛고 떼는 순간이라 발이 움직여서, 기준을 20 N 으로 두면 마른 바닥에서 미끄러짐 판정이 26 % 나온다.
+- 사라진 장애물 지우기는 3 m 안, 로봇 바닥과 같은 높이, 8번 연속일 때만 (`terrain_node.py` 의 `CLEAR_*`). 느슨하게 하면 난간이 사라진다.
+- `scripts/kill_all.sh` 는 `leg_odom_node` 도 죽인다. `scripts/leg_odom_replay.sh` 와 시뮬 실행을 동시에 돌리지 말 것.
+- 백그라운드로 띄운 `ros2 bag record` 는 SIGINT 를 무시한다. SIGTERM 으로 끝낸다 (재생 스크립트가 1시간 반 걸려 있었다).
+- 기다리는 명령에 `pgrep -f "scripts/live_test.sh"` 처럼 쓰면 그 셸 자신이 걸려 영원히 안 끝난다. `[l]ive_test.sh` 로 쓴다.
+- 인지 평가(`scripts/perception_eval.py`)는 venv 파이썬으로 돌린다 (trimesh, rtree 필요). 검출 결과는 `/mnt/data2/dear_seungho/cache` 에 저장된다.
 
 시뮬·ROS
 - Isaac Lab RayCaster의 `data.pos_w`는 센서 오프셋이 빠진 몸통 위치다. 점을 lidar_link 좌표로 내려면 몸통 좌표로 바꾼 뒤 오프셋을 빼야 한다 (FAST-LIO 평가에서 발견).

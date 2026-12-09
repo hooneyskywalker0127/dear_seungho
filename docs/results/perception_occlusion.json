@@ -1,0 +1,700 @@
+[
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/occ_0.35_8.3",
+    "pose": "simulator truth",
+    "frames": 120,
+    "target_visible_frames": 120,
+    "miss_rate": 0.658,
+    "miss_rate_by_distance": {
+      "0-2 m": {
+        "frames": 5,
+        "miss_rate": 0.0
+      },
+      "2-4 m": {
+        "frames": 78,
+        "miss_rate": 0.538
+      },
+      "4-6 m": {
+        "frames": 37,
+        "miss_rate": 1.0
+      }
+    },
+    "by_occlusion": {
+      "30 % (15-45)": {
+        "frames": 94,
+        "miss_rate": 0.84,
+        "single_frame_error_m": {
+          "median": 0.237,
+          "p90": 0.24
+        }
+      },
+      "60 % (45-75)": {
+        "frames": 26,
+        "miss_rate": 0.0,
+        "single_frame_error_m": {
+          "median": 0.266,
+          "p90": 0.278
+        }
+      }
+    },
+    "false_votes": {},
+    "false_vote_rate_all_distractors": null,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 6.3,
+        "error_at_confirm_m": 0.204
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 6.4,
+        "error_at_confirm_m": 0.202
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 7.8,
+        "error_at_confirm_m": 0.208
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.1,
+        "error_at_confirm_m": 0.217
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.6,
+        "error_at_confirm_m": 0.224
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.0,
+        "error_at_confirm_m": 0.229
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.8,
+        "error_at_confirm_m": 0.233
+      }
+    ]
+  },
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/occ_0.35_8.6",
+    "pose": "simulator truth",
+    "frames": 111,
+    "target_visible_frames": 111,
+    "miss_rate": 0.73,
+    "miss_rate_by_distance": {
+      "0-2 m": {
+        "frames": 7,
+        "miss_rate": 0.0
+      },
+      "2-4 m": {
+        "frames": 70,
+        "miss_rate": 0.671
+      },
+      "4-6 m": {
+        "frames": 34,
+        "miss_rate": 1.0
+      }
+    },
+    "by_occlusion": {
+      "30 % (15-45)": {
+        "frames": 111,
+        "miss_rate": 0.73,
+        "single_frame_error_m": {
+          "median": 0.2,
+          "p90": 0.212
+        }
+      }
+    },
+    "false_votes": {},
+    "false_vote_rate_all_distractors": null,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 7.8,
+        "error_at_confirm_m": 0.201
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.1,
+        "error_at_confirm_m": 0.202
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.2,
+        "error_at_confirm_m": 0.201
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.6,
+        "error_at_confirm_m": 0.197
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.0,
+        "error_at_confirm_m": 0.196
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.4,
+        "error_at_confirm_m": 0.194
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 10.0,
+        "error_at_confirm_m": 0.208
+      }
+    ]
+  },
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/occ_0.35_8.9",
+    "pose": "simulator truth",
+    "frames": 112,
+    "target_visible_frames": 112,
+    "miss_rate": 0.795,
+    "miss_rate_by_distance": {
+      "0-2 m": {
+        "frames": 5,
+        "miss_rate": 0.0
+      },
+      "2-4 m": {
+        "frames": 69,
+        "miss_rate": 0.739
+      },
+      "4-6 m": {
+        "frames": 38,
+        "miss_rate": 1.0
+      }
+    },
+    "by_occlusion": {
+      "0 % (0-15)": {
+        "frames": 27,
+        "miss_rate": 0.185,
+        "single_frame_error_m": {
+          "median": 0.15,
+          "p90": 0.156
+        }
+      },
+      "30 % (15-45)": {
+        "frames": 85,
+        "miss_rate": 0.988,
+        "single_frame_error_m": {
+          "median": 0.149,
+          "p90": 0.149
+        }
+      }
+    },
+    "false_votes": {},
+    "false_vote_rate_all_distractors": null,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.5,
+        "error_at_confirm_m": 0.149
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.3,
+        "error_at_confirm_m": 0.147
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.4,
+        "error_at_confirm_m": 0.15
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.5,
+        "error_at_confirm_m": 0.201
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.7,
+        "error_at_confirm_m": 0.22
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 10.0,
+        "error_at_confirm_m": 0.221
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 10.6,
+        "error_at_confirm_m": 0.243
+      }
+    ]
+  },
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/occ_0.65_8.3",
+    "pose": "simulator truth",
+    "frames": 119,
+    "target_visible_frames": 0,
+    "false_votes": {},
+    "false_vote_rate_all_distractors": null,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0
+      }
+    ]
+  },
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/occ_0.65_8.6",
+    "pose": "simulator truth",
+    "frames": 110,
+    "target_visible_frames": 100,
+    "miss_rate": 1.0,
+    "miss_rate_by_distance": {
+      "2-4 m": {
+        "frames": 66,
+        "miss_rate": 1.0
+      },
+      "4-6 m": {
+        "frames": 34,
+        "miss_rate": 1.0
+      }
+    },
+    "by_occlusion": {
+      "60 % (45-75)": {
+        "frames": 100,
+        "miss_rate": 1.0,
+        "single_frame_error_m": null
+      }
+    },
+    "false_votes": {},
+    "false_vote_rate_all_distractors": null,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0
+      }
+    ]
+  },
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/occ_0.65_8.9",
+    "pose": "simulator truth",
+    "frames": 110,
+    "target_visible_frames": 110,
+    "miss_rate": 0.818,
+    "miss_rate_by_distance": {
+      "0-2 m": {
+        "frames": 7,
+        "miss_rate": 0.143
+      },
+      "2-4 m": {
+        "frames": 67,
+        "miss_rate": 0.791
+      },
+      "4-6 m": {
+        "frames": 36,
+        "miss_rate": 1.0
+      }
+    },
+    "by_occlusion": {
+      "60 % (45-75)": {
+        "frames": 110,
+        "miss_rate": 0.818,
+        "single_frame_error_m": {
+          "median": 0.22,
+          "p90": 0.231
+        }
+      }
+    },
+    "false_votes": {},
+    "false_vote_rate_all_distractors": null,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.0,
+        "error_at_confirm_m": 0.23
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.1,
+        "error_at_confirm_m": 0.211
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.4,
+        "error_at_confirm_m": 0.214
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.1,
+        "error_at_confirm_m": 0.216
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.5,
+        "error_at_confirm_m": 0.193
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.7,
+        "error_at_confirm_m": 0.203
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 10.4,
+        "error_at_confirm_m": 0.208
+      }
+    ]
+  },
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/occ_0_8.3",
+    "pose": "simulator truth",
+    "frames": 116,
+    "target_visible_frames": 116,
+    "miss_rate": 0.491,
+    "miss_rate_by_distance": {
+      "0-2 m": {
+        "frames": 5,
+        "miss_rate": 0.0
+      },
+      "2-4 m": {
+        "frames": 75,
+        "miss_rate": 0.28
+      },
+      "4-6 m": {
+        "frames": 36,
+        "miss_rate": 1.0
+      }
+    },
+    "by_occlusion": {
+      "0 % (0-15)": {
+        "frames": 116,
+        "miss_rate": 0.491,
+        "single_frame_error_m": {
+          "median": 0.158,
+          "p90": 0.166
+        }
+      }
+    },
+    "false_votes": {},
+    "false_vote_rate_all_distractors": null,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 4.4,
+        "error_at_confirm_m": 0.162
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 5.2,
+        "error_at_confirm_m": 0.162
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 5.3,
+        "error_at_confirm_m": 0.158
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 5.5,
+        "error_at_confirm_m": 0.156
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 6.0,
+        "error_at_confirm_m": 0.156
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 6.4,
+        "error_at_confirm_m": 0.152
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 7.6,
+        "error_at_confirm_m": 0.153
+      }
+    ]
+  },
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/occ_0_8.6",
+    "pose": "simulator truth",
+    "frames": 114,
+    "target_visible_frames": 114,
+    "miss_rate": 0.675,
+    "miss_rate_by_distance": {
+      "0-2 m": {
+        "frames": 6,
+        "miss_rate": 0.0
+      },
+      "2-4 m": {
+        "frames": 72,
+        "miss_rate": 0.569
+      },
+      "4-6 m": {
+        "frames": 36,
+        "miss_rate": 1.0
+      }
+    },
+    "by_occlusion": {
+      "0 % (0-15)": {
+        "frames": 114,
+        "miss_rate": 0.675,
+        "single_frame_error_m": {
+          "median": 0.157,
+          "p90": 0.164
+        }
+      }
+    },
+    "false_votes": {},
+    "false_vote_rate_all_distractors": null,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 7.2,
+        "error_at_confirm_m": 0.157
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 7.4,
+        "error_at_confirm_m": 0.162
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 7.5,
+        "error_at_confirm_m": 0.163
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.1,
+        "error_at_confirm_m": 0.162
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.4,
+        "error_at_confirm_m": 0.159
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.8,
+        "error_at_confirm_m": 0.156
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.6,
+        "error_at_confirm_m": 0.149
+      }
+    ]
+  },
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/occ_0_8.9",
+    "pose": "simulator truth",
+    "frames": 117,
+    "target_visible_frames": 117,
+    "miss_rate": 0.744,
+    "miss_rate_by_distance": {
+      "0-2 m": {
+        "frames": 6,
+        "miss_rate": 0.0
+      },
+      "2-4 m": {
+        "frames": 77,
+        "miss_rate": 0.688
+      },
+      "4-6 m": {
+        "frames": 34,
+        "miss_rate": 1.0
+      }
+    },
+    "by_occlusion": {
+      "0 % (0-15)": {
+        "frames": 117,
+        "miss_rate": 0.744,
+        "single_frame_error_m": {
+          "median": 0.148,
+          "p90": 0.153
+        }
+      }
+    },
+    "false_votes": {},
+    "false_vote_rate_all_distractors": null,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 4.9,
+        "error_at_confirm_m": 0.129
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 7.0,
+        "error_at_confirm_m": 0.131
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.5,
+        "error_at_confirm_m": 0.137
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.2,
+        "error_at_confirm_m": 0.141
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.5,
+        "error_at_confirm_m": 0.142
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 9.9,
+        "error_at_confirm_m": 0.146
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 10.7,
+        "error_at_confirm_m": 0.147
+      }
+    ]
+  },
+  {
+    "pooled_target_visible_frames": {
+      "occlusion 0 % (0-15), 0-3 m": {
+        "frames": 158,
+        "miss_rate": 0.184,
+        "single_frame_error_m_median": 0.154
+      },
+      "occlusion 0 % (0-15), 3-4 m": {
+        "frames": 110,
+        "miss_rate": 0.827,
+        "single_frame_error_m_median": 0.154
+      },
+      "occlusion 0 % (0-15), 4-6 m": {
+        "frames": 106,
+        "miss_rate": 1.0,
+        "single_frame_error_m_median": null
+      },
+      "occlusion 30 % (15-45), 0-3 m": {
+        "frames": 73,
+        "miss_rate": 0.397,
+        "single_frame_error_m_median": 0.203
+      },
+      "occlusion 30 % (15-45), 3-4 m": {
+        "frames": 108,
+        "miss_rate": 0.981,
+        "single_frame_error_m_median": 0.202
+      },
+      "occlusion 30 % (15-45), 4-6 m": {
+        "frames": 109,
+        "miss_rate": 1.0,
+        "single_frame_error_m_median": null
+      },
+      "occlusion 60 % (45-75), 0-3 m": {
+        "frames": 97,
+        "miss_rate": 0.526,
+        "single_frame_error_m_median": 0.242
+      },
+      "occlusion 60 % (45-75), 3-4 m": {
+        "frames": 69,
+        "miss_rate": 1.0,
+        "single_frame_error_m_median": null
+      },
+      "occlusion 60 % (45-75), 4-6 m": {
+        "frames": 70,
+        "miss_rate": 1.0,
+        "single_frame_error_m_median": null
+      }
+    }
+  }
+]

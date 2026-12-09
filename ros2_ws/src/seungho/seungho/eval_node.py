@@ -44,11 +44,11 @@ def rigid_align(est, gt):
 def main():
     import rclpy
     from geometry_msgs.msg import PoseStamped
-    from nav_msgs.msg import Odometry
+    from nav_msgs.msg import OccupancyGrid, Odometry
     from rclpy.node import Node
     from rclpy.qos import DurabilityPolicy, QoSProfile
     from rclpy.time import Time
-    from std_msgs.msg import String
+    from std_msgs.msg import Bool, String
     from tf2_ros import Buffer, TransformException, TransformListener
 
     class Eval(Node):
@@ -77,6 +77,11 @@ def main():
             self.b_state, self.b_gt, self.b_arrived_t, self.b_falls, self.b_fallen = "", None, None, 0, False
             self.create_subscription(String, "/b/mission/state", self.on_b_state, latched)
             self.create_subscription(Odometry, "/b/gt/odom", self.on_b_gt, 50)
+            # 돌발 상황 (시뮬이 /gt/event 로 알림): 셔터가 닫힌 뒤 지도에 벽으로 잡히기까지, 열린 뒤 지워지기까지의 시간
+            self.events, self.alarms, self.alarm_on, self.shutter_wait = [], 0, False, None
+            self.create_subscription(String, "/gt/event", self.on_event, 10)
+            self.create_subscription(Bool, "/leg_odom/slip", self.on_slip, 50)
+            self.create_subscription(OccupancyGrid, "/map", self.on_map, latched)
             self.create_timer(1.0, self.sample)
             self.get_logger().info(f"기록 폴더: {self.dir}")
 
@@ -93,6 +98,29 @@ def main():
             if tipped and not self.fallen:
                 self.falls += 1
             self.fallen = tipped
+
+        def on_event(self, msg):
+            self.events.append({"t": round(self.now() - (self.t0 or 0.0), 1), "event": msg.data})
+            if msg.data.startswith("shutter"):
+                self.shutter_wait = (self.now(), msg.data.endswith("closed"))
+
+        def on_slip(self, msg):
+            if msg.data and not self.alarm_on:
+                self.alarms += 1
+            self.alarm_on = msg.data
+
+        def on_map(self, m):
+            if self.shutter_wait is None or self.origin is None or "shutter" not in self.info:
+                return
+            t_ev, closed = self.shutter_wait
+            x, y, _ = world_to_map([*self.info["shutter"], 0.0], *self.origin)
+            i, j = int((x - m.info.origin.position.x) / m.info.resolution), int((y - m.info.origin.position.y) / m.info.resolution)
+            occ = np.array(m.data, np.int8).reshape(m.info.height, m.info.width)[j - 2:j + 3, i - 2:i + 3]
+            if (occ == 100).any() == closed:   # 닫힘: 벽으로 잡혔다 / 열림: 벽 판정이 지워졌다
+                self.events.append({"t": round(self.now() - (self.t0 or 0.0), 1),
+                                    "event": "map shows the shutter" if closed else "map cleared the shutter",
+                                    "after_s": round(self.now() - t_ev, 1)})
+                self.shutter_wait = None
 
         def on_b_state(self, msg):
             self.b_state = msg.data
@@ -144,6 +172,8 @@ def main():
                 s["mission_time_s"] = round(self.now() - self.t0, 1)
                 if self.t_found is not None:
                     s["time_to_find_s"] = round(self.t_found - self.t0, 1)
+            if self.events or self.alarms:
+                s["events"], s["slippery_floor_alarms"] = self.events, self.alarms
             R, t = np.eye(3), np.zeros(3)
             if self.est_pts:
                 s["ate_rmse_first_pose_m"] = round(ate_rmse(self.est_pts, self.gt_pts), 3)  # 출발 자세만 맞춘 경우

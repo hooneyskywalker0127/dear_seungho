@@ -21,7 +21,13 @@ class HeightGrid:
     장애물 판정은 스캔 한 장 안에서만 한다. 한 스캔의 점들은 서로 상대 위치가 정확하므로,
     걷는 동안의 자세 추정 오차(먼 점일수록 높이가 크게 틀어짐)가 가짜 단차를 만들지 않는다.
     스캔마다 낸 판정을 칸별로 누적해, 몇 번 이상 "통과 불가"가 나온 칸을 장애물로 확정한다.
+
+    없어진 장애물 지우기: 장애물이던 칸이 로봇 가까이에서 "로봇이 선 바닥과 같은 높이의 평평한 바닥"으로
+    여러 번 보이면 장애물 판정을 지운다 (닫혔던 문이 열림, 치워진 물체). 조건을 좁게 잡은 이유는,
+    멀리서 난간 윗부분만 보이거나 물체 뒤쪽이 가려진 스캔이 진짜 장애물을 지우면 안 되기 때문이다.
     """
+
+    CLEAR_RANGE, CLEAR_SCANS = 3.0, 8   # 이 거리[m] 안에서 이 횟수만큼 빈 바닥으로 보이면 지운다
 
     def __init__(self, size_m=50.0, res=0.1, max_step=0.20):
         self.res, self.n, self.max_step = res, int(size_m / res), max_step
@@ -30,9 +36,10 @@ class HeightGrid:
         self.seen = np.zeros(shape, np.int32)    # 이 칸이 관측된 스캔 수
         self.hits = np.zeros(shape, np.int32)    # 그중 "통과 불가"로 판정된 스캔 수
         self.height = np.full(shape, np.nan, np.float32)  # 바닥 높이 (스캔별 최저점의 이동 평균)
+        self.free_run = np.zeros(shape, np.int16)  # 장애물 판정 없이 "가까운 빈 바닥"으로 보인 횟수
 
-    def add_scan(self, pts):
-        """pts: (N, 3) 맵 좌표의 스캔 한 장."""
+    def add_scan(self, pts, robot_xy=None):
+        """pts: (N, 3) 맵 좌표의 스캔 한 장. robot_xy 를 주면 없어진 장애물을 지운다."""
         ij = np.floor((pts[:, :2] - self.origin) / self.res).astype(int)
         ok = ((ij >= 0) & (ij < self.n)).all(axis=1)
         i, j, z = ij[ok, 0], ij[ok, 1], pts[ok, 2].astype(np.float32)
@@ -53,6 +60,22 @@ class HeightGrid:
             blocked |= np.pad(d, pad)
         self.seen += touched
         self.hits += blocked
+        self.free_run[blocked] = 0
+        if robot_xy is not None:
+            ci, cj = (int((v - self.origin) / self.res) for v in robot_xy)
+            r = int(self.CLEAR_RANGE / self.res)
+            w = np.s_[max(ci - r, 0):min(ci + r + 1, self.n), max(cj - r, 0):min(cj + r + 1, self.n)]
+            ii, jj = np.ogrid[w[0].start - ci:w[0].stop - ci, w[1].start - cj:w[1].stop - cj]
+            d2 = (ii * ii + jj * jj) * self.res ** 2
+            under = touched[w] & (d2 < 1.0)
+            if under.any():
+                floor = np.median(zmin[w][under])   # 로봇이 서 있는 바닥 높이
+                empty = (touched[w] & ~ndimage.binary_dilation(blocked[w], np.ones((3, 3), bool))
+                         & (np.abs(g[w] - floor) < self.max_step) & (d2 < self.CLEAR_RANGE ** 2))
+                self.free_run[w] += empty
+                gone = self.free_run[w] >= self.CLEAR_SCANS
+                self.hits[w][gone] = 0
+                self.free_run[w][gone] = 0
         new = touched & np.isnan(self.height)
         self.height[new] = zmin[new]
         old = touched & ~new
@@ -140,7 +163,7 @@ def main():
             R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
                           [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
                           [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
-            self.grid.add_scan(pts @ R.T + [t.x, t.y, t.z])
+            self.grid.add_scan(pts @ R.T + [t.x, t.y, t.z], (t.x, t.y))
             self.grid.mark_standing(t.x, t.y)
             self.stamp = msg.header.stamp
 
@@ -186,4 +209,20 @@ if __name__ == "__main__":
     assert g.occupancy()[cell(3.0), row] == 100
     g.mark_standing(3.0, 0.0)
     assert g.occupancy()[cell(3.0), row] == 0, "서 있는 자리의 장애물 판정은 지워진다"
+    # 없어진 장애물: 평지에 벽이 생겼다가 사라진다. 가까이에서 빈 바닥으로 보이면 지워지고, 멀리서는 안 지워진다.
+    flat = np.stack([xs.ravel(), ys.ravel(), np.zeros(xs.size)], axis=1)
+    gate = np.stack(np.meshgrid([1.0], np.arange(-1, 1, 0.03), np.arange(0.0, 1.2, 0.03)), -1).reshape(-1, 3)
+    g = HeightGrid(size_m=10.0, res=0.1, max_step=0.20)
+    for _ in range(5):
+        g.add_scan(np.vstack([flat, gate]), (-0.5, 0.0))
+    assert g.occupancy()[cell(1.0), row] == 100, "벽이 생기면 막힌다"
+    for _ in range(20):
+        g.add_scan(np.vstack([flat, gate]), (-0.5, 0.0))
+    assert g.occupancy()[cell(1.0), row] == 100, "벽이 그대로면 계속 막혀 있다"
+    for _ in range(HeightGrid.CLEAR_SCANS):
+        g.add_scan(flat, (-3.5, 0.0))
+    assert g.occupancy()[cell(1.0), row] == 100, "멀리서 본 것으로는 지우지 않는다"
+    for _ in range(HeightGrid.CLEAR_SCANS):
+        g.add_scan(flat, (-0.5, 0.0))
+    assert g.occupancy()[cell(1.0), row] == 0, "벽이 없어진 것을 가까이서 보면 지운다"
     print("OK")

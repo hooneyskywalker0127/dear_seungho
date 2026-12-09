@@ -1,6 +1,6 @@
 """Isaac 프로세스 안에서 도는 ROS2 발행기 (Isaac Sim 내장 Jazzy rclpy, Python 3.11).
 
-발행: /clock /points /image_raw /camera_info /imu /tf_static /gt/odom /gt/info /chase/image_raw
+발행: /clock /points /image_raw /camera_info /imu /joint_states /foot_forces /tf_static /gt/odom /gt/info /gt/event /chase/image_raw
 구독: /cmd_vel
 /gt/* 는 평가 전용 정답이다. 자율주행 노드는 구독하면 안 된다.
 """
@@ -14,8 +14,8 @@ from geometry_msgs.msg import TransformStamped, Twist
 from nav_msgs.msg import Odometry
 from rclpy.qos import DurabilityPolicy, QoSProfile
 from rosgraph_msgs.msg import Clock
-from sensor_msgs.msg import CameraInfo, Image, Imu, PointCloud2, PointField
-from std_msgs.msg import String
+from sensor_msgs.msg import CameraInfo, Image, Imu, JointState, PointCloud2, PointField
+from std_msgs.msg import Float32MultiArray, String
 from tf2_msgs.msg import TFMessage
 
 # Velodyne 형식 (FAST-LIO 등이 기대하는 필드). 시뮬 스캔은 순간 촬영이라 time=0.
@@ -76,6 +76,9 @@ class RosBridge:
         ]))
         self.pub_chase = n.create_publisher(Image, T("/chase/image_raw"), 5)   # 촬영용 (영상 제작)
         self.pub_info_gt = n.create_publisher(String, T("/gt/info"), latched)   # 평가용 정답 (물체 위치 등)
+        self.pub_joints = n.create_publisher(JointState, T("/joint_states"), 50)
+        self.pub_feet = n.create_publisher(Float32MultiArray, T("/foot_forces"), 50)   # FL, FR, RL, RR 접촉력 크기 [N]
+        self.pub_event = n.create_publisher(String, "/gt/event", 10)                    # 시뮬이 일으킨 돌발 상황 (평가·영상용)
         n.create_subscription(Twist, T("/cmd_vel"), self._on_cmd, 10)
         self.cmd = np.zeros(3)      # vx, vy, wz
         self.cmd_time = -1e9        # 마지막 수신 시각 (시뮬 시간)
@@ -117,6 +120,16 @@ class RosBridge:
         gt.twist.twist.linear.x, gt.twist.twist.linear.y, gt.twist.twist.linear.z = map(float, lin_vel_b)
         gt.twist.twist.angular.x, gt.twist.twist.angular.y, gt.twist.twist.angular.z = map(float, ang_vel_b)
         self.pub_gt.publish(gt)
+
+    def publish_legs(self, t, names, q, dq, foot_forces):
+        js = JointState()
+        js.header.stamp = _stamp(t)
+        js.name, js.position, js.velocity = list(names), [float(v) for v in q], [float(v) for v in dq]
+        self.pub_joints.publish(js)
+        self.pub_feet.publish(Float32MultiArray(data=[float(v) for v in foot_forces]))
+
+    def publish_event(self, text):
+        self.pub_event.publish(String(data=text))
 
     def publish_points(self, t, pts):
         """pts: (N, 3) LiDAR 좌표계의 유효 점."""

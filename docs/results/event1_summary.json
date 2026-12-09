@@ -1,0 +1,47 @@
+{
+  "state": "DONE",
+  "report": "FOUND target at map (16.36, 4.11, 2.45)",
+  "falls": 0,
+  "path_length_m": 169.0,
+  "samples": 633,
+  "mission_time_s": 632.9,
+  "time_to_find_s": 351.4,
+  "events": [
+    {
+      "t": 236.3,
+      "event": "shutter closed"
+    },
+    {
+      "t": 237.0,
+      "event": "map shows the shutter",
+      "after_s": 0.7
+    },
+    {
+      "t": 326.5,
+      "event": "shutter reopened"
+    },
+    {
+      "t": 413.0,
+      "event": "map cleared the shutter",
+      "after_s": 86.5
+    }
+  ],
+  "slippery_floor_alarms": 13,
+  "ate_rmse_first_pose_m": 0.559,
+  "ate_rmse_m": 0.052,
+  "map_tilt_deg": 2.88,
+  "target_est_map": [
+    16.458,
+    3.991,
+    2.436
+  ],
+  "target_gt_map": [
+    16.496,
+    4.206,
+    1.351
+  ],
+  "target_error_m": 0.248,
+  "target_error_first_pose_m": 1.106,
+  "final_dist_to_start_m": 0.08,
+  "success": true
+}

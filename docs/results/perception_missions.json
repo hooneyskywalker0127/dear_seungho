@@ -1,0 +1,299 @@
+[
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/mission10",
+    "pose": "slam",
+    "frames": 3897,
+    "target_visible_frames": 19,
+    "miss_rate": 0.0,
+    "miss_rate_by_distance": {
+      "0-2 m": {
+        "frames": 19,
+        "miss_rate": 0.0
+      }
+    },
+    "by_occlusion": {
+      "0 % (0-15)": {
+        "frames": 19,
+        "miss_rate": 0.0,
+        "single_frame_error_m": {
+          "median": 0.156,
+          "p90": 0.171
+        }
+      }
+    },
+    "false_votes": {
+      "fire_extinguisher": {
+        "visible_frames": 102,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "traffic_cone": {
+        "visible_frames": 92,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "briefcase": {
+        "visible_frames": 37,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "barrel": {
+        "visible_frames": 99,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "cardbox": {
+        "visible_frames": 76,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "pallet": {
+        "visible_frames": 102,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "box_portable": {
+        "visible_frames": 97,
+        "false_target_votes": 0,
+        "rate": 0.0
+      }
+    },
+    "false_vote_rate_all_distractors": 0.0,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 0.0,
+        "error_at_confirm_m": 0.236
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 0.1,
+        "error_at_confirm_m": 0.231
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 0.3,
+        "error_at_confirm_m": 0.229
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 0.6,
+        "error_at_confirm_m": 0.225
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 1.1,
+        "error_at_confirm_m": 0.227
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 2.5,
+        "error_at_confirm_m": 0.239
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 3.8,
+        "error_at_confirm_m": 0.226
+      }
+    ]
+  },
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/mission2",
+    "pose": "slam",
+    "frames": 2597,
+    "target_visible_frames": 0,
+    "false_votes": {
+      "fire_extinguisher": {
+        "visible_frames": 70,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "traffic_cone": {
+        "visible_frames": 70,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "barrel": {
+        "visible_frames": 40,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "cardbox": {
+        "visible_frames": 40,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "pallet": {
+        "visible_frames": 55,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "box_portable": {
+        "visible_frames": 55,
+        "false_target_votes": 0,
+        "rate": 0.0
+      }
+    },
+    "false_vote_rate_all_distractors": 0.0,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 0.0,
+        "error_at_confirm_m": 0.247
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 0.2,
+        "error_at_confirm_m": 0.248
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 0.3,
+        "error_at_confirm_m": 0.25
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 0.7,
+        "error_at_confirm_m": 0.253
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 1.2,
+        "error_at_confirm_m": 0.257
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 1.8,
+        "error_at_confirm_m": 0.26
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 3.2,
+        "error_at_confirm_m": 0.261
+      }
+    ]
+  },
+  {
+    "bag": "/mnt/data2/dear_seungho/bags/team6",
+    "pose": "slam",
+    "frames": 4992,
+    "target_visible_frames": 330,
+    "miss_rate": 0.091,
+    "miss_rate_by_distance": {
+      "0-2 m": {
+        "frames": 271,
+        "miss_rate": 0.0
+      },
+      "2-4 m": {
+        "frames": 59,
+        "miss_rate": 0.508
+      }
+    },
+    "by_occlusion": {
+      "0 % (0-15)": {
+        "frames": 330,
+        "miss_rate": 0.091,
+        "single_frame_error_m": {
+          "median": 0.195,
+          "p90": 0.214
+        }
+      }
+    },
+    "false_votes": {
+      "fire_extinguisher": {
+        "visible_frames": 86,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "traffic_cone": {
+        "visible_frames": 108,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "barrel": {
+        "visible_frames": 115,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "cardbox": {
+        "visible_frames": 78,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "pallet": {
+        "visible_frames": 81,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "pallet_top": {
+        "visible_frames": 80,
+        "false_target_votes": 0,
+        "rate": 0.0
+      },
+      "box_portable": {
+        "visible_frames": 79,
+        "false_target_votes": 0,
+        "rate": 0.0
+      }
+    },
+    "false_vote_rate_all_distractors": 0.0,
+    "confirm_sweep": [
+      {
+        "confirm_n": 1,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 0.0,
+        "error_at_confirm_m": 0.259
+      },
+      {
+        "confirm_n": 2,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 0.1,
+        "error_at_confirm_m": 0.261
+      },
+      {
+        "confirm_n": 3,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 0.3,
+        "error_at_confirm_m": 0.24
+      },
+      {
+        "confirm_n": 5,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 3.6,
+        "error_at_confirm_m": 0.18
+      },
+      {
+        "confirm_n": 8,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 5.5,
+        "error_at_confirm_m": 0.162
+      },
+      {
+        "confirm_n": 12,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 7.1,
+        "error_at_confirm_m": 0.157
+      },
+      {
+        "confirm_n": 20,
+        "false_targets_confirmed": 0,
+        "time_to_confirm_s": 8.5,
+        "error_at_confirm_m": 0.153
+      }
+    ]
+  }
+]

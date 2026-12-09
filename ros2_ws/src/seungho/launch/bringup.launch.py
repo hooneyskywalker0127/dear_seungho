@@ -66,5 +66,10 @@ def generate_launch_description():
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(share, "launch", "responder.launch.py")),
             condition=IfCondition(team)),
+        # 다리 오도메트리(관절 + 발 접촉) + 미끄러짐 감지 -> robot_localization EKF 로 IMU 와 융합 (/leg_odom/odom)
+        ours("leg_odom_node"),
+        Node(package="robot_localization", executable="ekf_node", name="leg_ekf", output="screen",
+             parameters=[os.path.join(share, "config", "ekf.yaml"), sim_time],
+             remappings=[("odometry/filtered", "leg_odom/odom")]),
         ours("eval_node"),
     ])
