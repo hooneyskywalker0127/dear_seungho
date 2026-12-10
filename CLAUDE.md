@@ -63,7 +63,7 @@ for f in ros2_ws/src/seungho/seungho/*_node.py; do python3 $f; done   # 노드�
 
 ## 현재 상태
 
-(최종 갱신: 2026-12-09 18:30경)
+(최종 갱신: 2026-12-10 저녁)
 
 | 항목 | 상태 | 근거 |
 |---|---|---|
@@ -72,29 +72,25 @@ for f in ros2_ws/src/seungho/seungho/*_node.py; do python3 $f; done   # 노드�
 | 4족 대 바퀴 도달 범위 | 완료 | `docs/img/reach_compare.png` |
 | 퓨전 정확도·캘리브레이션 민감도 | 완료 | `docs/results/fusion_mission2.json` |
 | SLAM 비교 (FAST-LIO2 대 KISS-ICP) | 완료 | `docs/results/slam_mission2.json` |
-| 반복 실행 통계 | **유효 13회 중 성공 4, 넘어졌지만 완주 2, 실패 7.** 보행 실패 6(계단·난간 낙상, 주저앉음), 경로 계획·탐사 3 | `docs/results/runs_single.md` |
-| 다리 오도메트리 + 미끄러짐 감지 + EKF | 완료 | `leg_odom_node.py`, `config/ekf.yaml`, `docs/results/leg_odom_*.json` |
-| 돌발 상황 (미끄러운 바닥, 셔터) 전체 미션 | **성공 1회** (반복 통계 없음) | `docs/results/event1_summary.json`, 영상 |
+| 반복 실행 통계 | **지금 버전 20회 중 성공 13 (65 %), 넘어진 실행 1.** 이전 버전은 13회 중 성공 4. 실패 7회의 원인 분포는 `runs_v3.md` | `docs/results/runs_v3.md`, `docs/results/runs_single.md`, `scripts/failure_report.py` |
+| 다리 오도메트리 + 미끄러짐 감지 + EKF | 완료 | `leg_odom_node.py`, `config/ekf.yaml`, `docs/results/repeat_stats.md`, `docs/results/leg_odom_runs/` |
+| 돌발 상황 (미끄러운 바닥, 셔터) 전체 미션 | 5회 중 성공 4 | `docs/results/repeat_stats.md`, `docs/results/event1_summary.json`, 영상 |
+| 검출 임계값 근거 (정밀도-재현율) | 완료 | `docs/results/perception_pr.json`, `docs/img/precision_recall.png` |
 | 인지 수치화 (오검출·미검출·가려짐·확정 N) | 완료 | `docs/results/perception_*.json` |
 | 3D 지도 그림 | 완료 | `docs/img/slam_map3d.png` |
 | 영상 3편 + 설명문 | 완료 | `/home/sehoon/Desktop/참고/영상보관/ds/12/1209/` |
 | 문서 | README, abstract.md(면접용 요약), docs/interview_qa.md, docs/open_source.md, docs/collaboration.md | |
 
-### 다음 할 일 (위에서부터)
+### 다음 할 일 (위에서부터, 20회 실패 분포에서 나온 순서)
 
-1. **신뢰도 올리기 (지금 세 번에 한 번꼴 성공).** 원인별로:
-   - 2층 난간 근처 낙상(가방이 난간에서 0.7m): 가방을 난간에서 더 떼어 놓거나, 접근 지점을 난간 반대쪽으로 잡기.
-   - 계단 내리막 낙상: 보행 정책 후보 `sim/policy/go2_rough_v3.pt`(2600회차)가 내리막 단독 시험 8/8(v2는 6/8). 전체 미션 6회로는 우열이 안 갈렸다. `scripts/descend_test.sh 20` 으로 더 많이 비교한 뒤 기본값(`sim/run_sim.py` 의 ROBOTS) 교체 여부 결정.
-   - 탐사 조기 종료: `explore_node.py` 가 실패한 목표를 3번만 다시 시도하고 끝낸다. 더 끈질기게.
-   - 장애물 여유(반경 0.35/팽창 0.7)는 벽 가까운 목표의 경로 계획을 깨뜨려 되돌렸다. 다시 늘리지 말 것.
-2. 협업 반복 통계 (`SIM_ARGS="--second anymal_d" DUR=2600 scripts/batch_runs.sh 3 runs_team team:=true`). 아직 한 번의 깨끗한 실행뿐이다.
-3. 협업 개선: ANYmal 정지 위치 오차(2.5~4.4m)는 두 지도의 정합이 필요. 두 로봇이 서로를 LiDAR로 보게 하기.
-4. 다른 명령으로 일반화 시연 (`scripts/stack.sh target:="traffic cone"`). 미검증.
-5. 돌발 상황 미션 반복 통계 (`SIM_ARGS="--slick 0.15 --shutter"`). 아직 한 번뿐이다.
-6. 다리 EKF 출력(`/leg_odom/odom`)은 평가만 하고 주행에는 안 쓴다. SLAM과 합치려면 FAST-LIO2 쪽 수정이 필요.
-7. 커밋은 사용자가 요청할 때만.
+1. **물체 확인 목표가 실패하면 "확인함"으로 넘기는 처리** (`explore_node.py` 의 `finish`: `self.inspected.append`). 20회 실패 7회 중 3회의 원인. 다른 볼 자리로 다시 시도하게.
+2. 계단: 내려오는 동안 SLAM 오차로 계단 옆 벽이 어긋나게 그려져 복귀 경로가 막힘(run6), 오르막 첫 단에서 걸림(run14), 내리막 시작 낙상(run2).
+3. 같은 가방이 두 번 확정되는 문제(run16). 평가 노드는 마지막 확정 위치를 쓴다.
+4. 다리 EKF 출력(`/leg_odom/odom`)은 평가만 하고 주행에는 안 쓴다. 다리 속도가 실제보다 약 7 % 작게 나오는 원인도 미확인.
+5. 협업 반복 통계, 다른 명령으로 일반화 시연은 미검증 그대로.
+6. 커밋은 사용자가 요청할 때만.
 
-지금 쓰는 보행 정책: `sim/policy/go2_rough_v2.pt` (2050회차). 재학습 방법은 `docs/open_source.md`.
+지금 쓰는 보행 정책: `sim/policy/go2_rough_v3.pt` (2600회차). 계단 내리막 단독 시험 16/16 무낙상(v2는 13/16), 2026-12-10 측정. 재학습 방법은 `docs/open_source.md`.
 
 ### 실패에서 고친 것의 목록 (실행 기록)
 
@@ -152,7 +148,11 @@ rosbag은 `/mnt/data2/dear_seungho/bags/` 에 근거가 되는 세 개만 남겼
 - 시뮬 IMU에 작은 잡음을 넣는다 (`sim/ros_bridge.py`). 
 
 돌발 상황·다리 오도메트리
-- 시뮬 인자: `--slick <마찰>`(미끄러운 판, `SLICK_BOX`), `--shutter`(로봇이 다가오면 닫히고 2층에 오르면 열림), `--occlude <비율>`(가방 가림판), `--route "x,y;..."`(selftest 경로). 마찰을 바꾸는 것은 바닥이지 로봇이 아니다.
+- **탐사 목표는 고를 때와 가는 중에 모두 여유를 검사한다.** 고르는 순간에는 낮은 물체(가방)가 아직 지도에 없어 물체 옆 틈이 빈 곳으로 보인다. 가는 중 검사(`goal_too_tight`)가 없으면 로봇이 가방과 벽 사이 0.8 m 틈에 들어가 걸리거나 넘어진다 (2026-12-10, 원인을 세 번 잘못 짚은 뒤 달리는 중의 `/map` 을 찍어 보고 확인).
+- 반복 측정 중에는 코드를 고치지 않는다. 노드는 symlink 설치라 소스를 고치면 다음 실행부터 바로 바뀌어 한 묶음에 버전이 섞인다.
+- 실행 결과를 짐작으로 판단하지 말 것. 로그의 상태 전이(`상태: ... -> ...`)를 끝까지 읽는다 (복귀 중인 성공 실행을 실패로 오인해 멈춘 적이 있다).
+- `scripts/batch_runs.sh` 는 실행마다 `--seed <회차>` 를 붙인다. `STOP_ON_FALL=1` 이면 넘어지는 즉시 그 실행을 끝낸다.
+- 시뮬 인자: `--seed <n>`, `--slick <마찰>`(미끄러운 판, `SLICK_BOX`), `--shutter`(로봇이 다가오면 닫히고 2층에 오르면 열림), `--occlude <비율>`(가방 가림판), `--route "x,y;..."`(selftest 경로). 마찰을 바꾸는 것은 바닥이지 로봇이 아니다.
 - 셔터는 x 1.9~5.1 을 막는다. 자연스러운 경로가 플랫폼 모서리(x≈4.7)를 끼고 돌기 때문에 서쪽(0.1~3.4)만 막으면 경로가 안 바뀐다.
 - 발 접촉 기준은 40 N. 20~40 N 은 발을 딛고 떼는 순간이라 발이 움직여서, 기준을 20 N 으로 두면 마른 바닥에서 미끄러짐 판정이 26 % 나온다.
 - 사라진 장애물 지우기는 3 m 안, 로봇 바닥과 같은 높이, 8번 연속일 때만 (`terrain_node.py` 의 `CLEAR_*`). 느슨하게 하면 난간이 사라진다.

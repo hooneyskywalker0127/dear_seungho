@@ -44,29 +44,49 @@ def reach_distance(occ, start, clearance=3):
     return dist
 
 
-def find_frontiers(occ, dist, min_cells=6):
-    """[(목표 칸 (i, j), 도달 거리, 크기)] 를 가까운 순으로."""
+def find_frontiers(occ, dist, min_cells=6, goal_clearance=6):
+    """[(목표 칸 (i, j), 도달 거리, 크기)] 를 가까운 순으로.
+
+    목표 칸은 장애물에서 goal_clearance 칸(0.1 m 격자에서 0.6 m) 이상 떨어진 칸에서만 고른다. 그런 칸이 없는
+    프런티어는 버린다: 물체 뒤에 가려 생긴 폭 1 m 이하의 막다른 틈이다. 로봇이 그 안에 들어가 돌다가
+    걸리거나 넘어졌다 (반복 실행에서 가방과 난간·벽 사이 틈).
+    """
+    clear = ndimage.distance_transform_edt(occ != 100)
     unknown_near = ndimage.binary_dilation(occ == -1, structure=np.ones((3, 3), bool))
     labels, n = ndimage.label((dist >= 0) & unknown_near, structure=np.ones((3, 3), int))
     out = []
     for k in range(1, n + 1):
         cells = np.argwhere(labels == k)
-        if len(cells) < min_cells:
+        size = len(cells)
+        cells = cells[clear[cells[:, 0], cells[:, 1]] >= goal_clearance]
+        if size < min_cells or len(cells) == 0:
             continue
         goal = cells[np.argmin(np.abs(cells - cells.mean(axis=0)).sum(axis=1))]  # 중심에 가장 가까운 칸
-        out.append((tuple(goal), int(dist[tuple(goal)]), len(cells)))
+        out.append((tuple(goal), int(dist[tuple(goal)]), size))
     return sorted(out, key=lambda f: f[1])
 
 
-def find_blobs(occ, dist, res, min_cells=2, max_cells=150, view_range=(1.2, 2.2)):
+def goal_too_tight(occ, cell, min_clear=5):
+    """가고 있는 목표 칸이 (지도가 갱신된 지금) 장애물에서 min_clear 칸 안쪽인가.
+
+    목표는 고르는 순간의 지도로 정한다. 그런데 그때는 아직 지도에 없던 물체가 다가가면서 나타나, 목표가
+    물체와 벽 사이 틈 안이 되는 경우가 있다 (가방과 동쪽 벽 사이 0.8 m 틈에 들어가 걸리고 넘어진 원인).
+    고를 때 기준(0.6 m)보다 조금 느슨하게 0.5 m 로 본다 (경계에서 골랐다 취소했다를 반복하지 않게).
+    """
+    return bool(ndimage.distance_transform_edt(occ != 100)[cell] < min_clear)
+
+
+def find_blobs(occ, dist, res, min_cells=2, max_cells=150, view_range=(1.2, 2.2), view_clearance=0.6):
     """지도에서 "물체일 만한 덩어리"와 그것을 볼 자리를 찾는다: [(덩어리 중심 칸 (i, j), 볼 자리 칸 (i, j), 도달 거리)].
 
     벽은 길게 이어진 큰 덩어리이므로 크기로 걸러진다. 볼 자리는 덩어리 중심에서 view_range [m] 떨어진,
     로봇이 갈 수 있는 칸 중 가장 가까운 곳. 가까운 덩어리부터 돌려준다.
+    볼 자리는 모든 장애물에서 view_clearance [m] 이상 떨어져야 한다: 로봇은 그 자리에서 제자리 회전을 하는데,
+    난간과 물체 사이 0.5~1 m 틈을 볼 자리로 골랐다가 거기서 돌다 넘어졌다 (반복 실행에서 4번).
     """
     labels, n = ndimage.label(occ == 100, structure=np.ones((3, 3), int))
     sizes = ndimage.sum(occ == 100, labels, range(1, n + 1))
-    ii, jj = np.nonzero(dist >= 0)
+    ii, jj = np.nonzero((dist >= 0) & (ndimage.distance_transform_edt(occ != 100) * res >= view_clearance))
     out = []
     for k in np.nonzero((sizes >= min_cells) & (sizes <= max_cells))[0] + 1:
         ci, cj = ndimage.center_of_mass(labels == k)
@@ -74,7 +94,19 @@ def find_blobs(occ, dist, res, min_cells=2, max_cells=150, view_range=(1.2, 2.2)
         ok = (d >= view_range[0]) & (d <= view_range[1])
         if not ok.any():
             continue
-        best = np.argmin(np.where(ok, dist[ii, jj], np.iinfo(np.int32).max))
+        # 가까운 칸부터 보되, 그 칸에서 덩어리까지 직선 위에 다른 장애물이 없는 칸을 고른다. 가장 가까운 칸만 골랐더니
+        # 선반 뒤에서 가방 쪽을 바라보고는 "확인했는데 없다"로 넘어갔다 (반복 실행에서 가방을 못 찾은 원인).
+        other = (occ == 100) & (labels != k)
+        cand = np.nonzero(ok)[0]
+        cand = cand[np.argsort(dist[ii[cand], jj[cand]], kind="stable")]
+        best = cand[0]
+        for c in cand[:300]:
+            n = int(2 * max(abs(ii[c] - ci), abs(jj[c] - cj))) + 1
+            li = np.round(np.linspace(ii[c], ci, n)).astype(int)
+            lj = np.round(np.linspace(jj[c], cj, n)).astype(int)
+            if not other[li, lj].any():
+                best = c
+                break
         out.append(((ci, cj), (int(ii[best]), int(jj[best])), int(dist[ii[best], jj[best]])))
     return sorted(out, key=lambda b: b[2])
 
@@ -161,6 +193,14 @@ def main():
             self.get_logger().info(f"탐사 {'시작' if msg.data else '중지'}")
 
         def tick(self):
+            if self.enabled and self.map is not None and self.goal_xy is not None and self.goal_handle is not None:
+                info = self.map.info   # 가는 중인 목표를 새 지도로 다시 검사한다
+                occ = np.array(self.map.data, np.int8).reshape(info.height, info.width).T
+                cell = (int((self.goal_xy[0] - info.origin.position.x) / info.resolution),
+                        int((self.goal_xy[1] - info.origin.position.y) / info.resolution))
+                if goal_too_tight(occ, cell):
+                    self.get_logger().info(f"목표 ({self.goal_xy[0]:.1f}, {self.goal_xy[1]:.1f}) 자리가 좁아졌다: 취소")
+                    self.goal_handle.cancel_goal_async()
             if not self.enabled or self.map is None or self.goal_xy is not None or self.inspecting is not None:
                 return
             if not self.nav.server_is_ready():
@@ -252,10 +292,13 @@ if __name__ == "__main__":
     occ[2:20, 2:38] = 0            # 관측된 왼쪽 방
     occ[1, :] = occ[:21, 1] = occ[:21, 38] = 100  # 벽
     occ[20, :] = 100               # 두 방 사이 벽
-    occ[20, 15:25] = 0             # 문 (그 너머는 미지)
+    occ[20, 13:27] = 0             # 문 (그 너머는 미지)
     dist = reach_distance(occ, (5, 5), clearance=1)
     fr = find_frontiers(occ, dist)
     assert len(fr) == 1 and fr[0][0][0] == 20 and 15 <= fr[0][0][1] < 25, fr
+    occ[20, 13:17] = occ[20, 23:27] = 100   # 문이 0.6 m 로 좁아지면 들어가지 않는다
+    assert find_frontiers(occ, reach_distance(occ, (5, 5), clearance=1)) == []
+    assert not goal_too_tight(occ, (10, 20)) and goal_too_tight(occ, (10, 4)), "벽에서 0.3 m 인 목표는 취소 대상"
     occ[20, 15:25] = 100           # 문을 막으면 프런티어 없음
     assert find_frontiers(occ, reach_distance(occ, (5, 5), clearance=1)) == []
     # 덩어리 찾기: 방 안의 작은 물체 하나는 후보, 긴 벽은 후보가 아니다
@@ -265,4 +308,9 @@ if __name__ == "__main__":
     blobs = find_blobs(occ, reach_distance(occ, (5, 5), clearance=1), res=0.1)
     assert len(blobs) == 1 and abs(blobs[0][0][0] - 41) < 0.01, blobs
     assert 1.2 <= np.hypot(blobs[0][1][0] - 41, blobs[0][1][1] - 41) * 0.1 <= 2.2, "볼 자리는 물체에서 1.2~2.2 m"
+    assert ndimage.distance_transform_edt(occ != 100)[blobs[0][1]] * 0.1 >= 0.6, "볼 자리는 장애물에서 0.6 m 이상"
+    # 로봇과 물체 사이에 선반(다른 덩어리)이 있으면, 가깝더라도 선반 뒤가 아니라 물체가 보이는 자리를 골라야 한다
+    occ[30:34, 20:50] = 100                                  # 물체 남쪽의 긴 선반 (120칸: 후보 크기 안)
+    view = [b for b in find_blobs(occ, reach_distance(occ, (5, 5), clearance=1), res=0.1) if abs(b[0][0] - 41) < 0.01][0][1]
+    assert view[0] > 33, f"선반 너머에서 보면 안 된다: {view}"
     print("OK")

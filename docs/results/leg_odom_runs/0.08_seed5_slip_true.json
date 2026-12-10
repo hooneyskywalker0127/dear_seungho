@@ -1,0 +1,37 @@
+{
+  "bag": "/mnt/data2/dear_seungho/bags/rep_0.08_5_true",
+  "samples": 3391,
+  "duration_s": 68.2,
+  "time_on_slick_s": 17.9,
+  "slip_flag_rate_on_slick": 0.344,
+  "slip_flag_rate_elsewhere": 0.08,
+  "slippery_floor_alarm_time_on_slick": 0.766,
+  "slippery_floor_alarm_time_elsewhere": 0.047,
+  "velocity_rmse_m_s": {
+    "all": {
+      "raw_slip_handling_on": 0.22328456750928172,
+      "raw_slip_handling_off": 0.23532666323606116,
+      "smoothed_0.5s_on": 0.0552999419460043,
+      "smoothed_0.5s_off": 0.09139055584392144
+    },
+    "on_slick": {
+      "raw_slip_handling_on": 0.2810964296042604,
+      "raw_slip_handling_off": 0.30385240062584834,
+      "smoothed_0.5s_on": 0.08516292777432187,
+      "smoothed_0.5s_off": 0.13001448742780314
+    },
+    "elsewhere": {
+      "raw_slip_handling_on": 0.19857490018049517,
+      "raw_slip_handling_off": 0.20535426404447296,
+      "smoothed_0.5s_on": 0.039478580335514504,
+      "smoothed_0.5s_off": 0.07276799007925173
+    }
+  },
+  "ekf_position": {
+    "distance_m": 22.7,
+    "path_ratio": 0.929,
+    "final_error_m": 0.2,
+    "max_error_m": 0.5,
+    "drift_percent_of_distance": 0.87
+  }
+}

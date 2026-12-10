@@ -25,6 +25,7 @@ parser.add_argument("--policy", default=None, help="보행 정책 체크포인�
 parser.add_argument("--descend", action="store_true", help="selftest를 2층에서 시작해 계단을 내려오는 경로로")
 parser.add_argument("--jitter", action="store_true", help="selftest 명령에 흔들림을 섞는다 (Nav2 제어기의 들쭉날쭉한 명령 흉내)")
 parser.add_argument("--collapse-at", type=float, default=None, help="시험용: 이 시각[초]에 다리를 접어 일부러 주저앉힌다 (복구 동작 점검)")
+parser.add_argument("--seed", type=int, default=None, help="난수 시드 (정책 관측 잡음, IMU 잡음). 반복 측정에서 실행마다 바꾼다")
 parser.add_argument("--route", default=None, help='selftest 경로를 직접 준다: "x,y;x,y;..." (첫 점에서 둘째 점을 보고 출발)')
 parser.add_argument("--occlude", type=float, default=None, help="인지 시험용: 가방 앞(남쪽)에 가방 폭의 이 비율(0~1)을 가리는 판을 세운다")
 parser.add_argument("--slick", type=float, default=None, help="돌발 상황: 1층 통로에 마찰계수가 이 값인 미끄러운 바닥(쏟아진 기름)을 깐다")
@@ -65,7 +66,7 @@ from second_robot import SecondRobot, add_to_scene as add_second  # noqa: E402
 # ---- 센서 배치 (base_link 기준). ROS 쪽 설정과 반드시 일치해야 한다 ----------
 # 기종별 설정: 환경·정책 설정 클래스, 기본 체크포인트, 센서 위치(base 기준)
 ROBOTS = {
-    "go2": dict(env=UnitreeGo2RoughEnvCfg_PLAY, agent=UnitreeGo2RoughPPORunnerCfg, policy="go2_rough_v2.pt",
+    "go2": dict(env=UnitreeGo2RoughEnvCfg_PLAY, agent=UnitreeGo2RoughPPORunnerCfg, policy="go2_rough_v3.pt",
                 lidar=(0.20, 0.0, 0.12), cam=(0.33, 0.0, 0.08), scale=0.25, height=0.40),
     "anymal_d": dict(env=AnymalDRoughEnvCfg_PLAY, agent=AnymalDRoughPPORunnerCfg, policy="anymal_d_rough.pt",
                      lidar=(0.25, 0.0, 0.22), cam=(0.50, 0.0, 0.10), scale=0.5, height=0.62),
@@ -137,6 +138,8 @@ class PropSpawnCfg(sim_utils.UsdFileCfg):
 
 def make_env_cfg():
     cfg = ROBOT["env"]()
+    if args.seed is not None:
+        cfg.seed = args.seed
     cfg.scene.num_envs = 1
     cfg.episode_length_s = 1.0e7
     cfg.curriculum.terrain_levels = None
@@ -326,6 +329,8 @@ def main():
 
         w, x, y, z = CAM_QUAT_WXYZ
         ros = RosBridge(LIDAR_POS, CAM_POS, (x, y, z, w), LIDAR_VFOV, LIDAR_CHANNELS)
+        if args.seed is not None:
+            ros.rng = np.random.default_rng(args.seed)
         ros.publish_gt_info({"start": list(warehouse.START), "target": warehouse.TARGET,
                              "props": {n: warehouse.prop_center(n).tolist() for n in warehouse.PROPS},
                              "occluder": OCCLUDER, **({"shutter": SHUTTER_POS} if args.shutter else {})})

@@ -89,7 +89,8 @@ if ekf:  # 위치: EKF 는 자기 출발점이 원점이므로 출발 자세만 
     Rm, tm = rigid_align(E[head, 1:], G[head])
     err = np.linalg.norm(E[:, 1:] @ Rm.T + tm - G, axis=1)
     dist = float(np.sum(np.linalg.norm(np.diff(G[:, :2], axis=0), axis=1)))
-    res["ekf_position"] = {"distance_m": round(dist, 1), "final_error_m": round(float(err[-1]), 2),
+    P = E[:, 1:] @ Rm.T + tm
+    res["ekf_position"] = {"distance_m": round(dist, 1), "path_ratio": round(float(np.sum(np.linalg.norm(np.diff(P[:, :2], axis=0), axis=1))) / dist, 3), "final_error_m": round(float(err[-1]), 2),
                            "max_error_m": round(float(err.max()), 2), "drift_percent_of_distance": round(100 * float(err[-1]) / dist, 2)}
 print(json.dumps(res, indent=2, ensure_ascii=False))
 if args.out:

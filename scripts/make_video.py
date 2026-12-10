@@ -36,6 +36,7 @@ p.add_argument("bag")
 p.add_argument("out")
 p.add_argument("--speed", type=float, default=4.0)
 p.add_argument("--summary", default=None)
+p.add_argument("--note", action="append", default=[], help="끝 카드에 덧붙일 한 줄 (여러 번 가능). 반복 실행 통계 같은 것")
 p.add_argument("--target", default="red bag")
 p.add_argument("--team", action="store_true", help="이종 협업 실행(Go2 정찰 + ANYmal 지원)용 제목·자막")
 p.add_argument("--events", action="store_true", help="돌발 상황 실행(미끄러운 바닥, 셔터)용 제목")
@@ -87,6 +88,8 @@ CAPTIONS = {  # (상태 또는 구역) -> (제목, 보충)
              "Joint encoders + foot contacts give a body velocity per stance foot. Feet that disagree are down-weighted in the EKF."),
     "SHUT": ("A shutter closes on the planned route - the map marks the new wall and Nav2 replans",
              "The traversability map is rebuilt from every LiDAR scan, so a new obstacle becomes a wall within a second."),
+    "SHUT_BEHIND": ("A shutter closes behind the robot - the map marks the new wall, the way home is still open",
+                    "In this run it closed on the way back. The map shows it one second later; the return path does not need it."),
     "OPEN": ("The shutter has reopened - the map clears it once the robot sees empty floor there",
              "A blocked cell is cleared only when it is seen up close as flat floor at the robot's own level."),
     "ABORT": ("Return aborted", ""),
@@ -278,7 +281,7 @@ def card(lines):
 def update_caption():
     key = S.mission if S.mission in ("APPROACH", "HANDOVER", "RETURN", "DONE", "ABORT") else (zone_of(*S.gt) if S.gt else "maze")
     if S.t - S.event_t < 40.0 and S.event.startswith("shutter"):   # 돌발 상황 자막이 우선
-        key = "SHUT" if S.event.endswith("closed") else "OPEN"
+        key = ("SHUT_BEHIND" if S.mission == "RETURN" else "SHUT") if S.event.endswith("closed") else "OPEN"   # 복귀 중이면 길을 막지 않는다
     elif S.t - S.slip_t < 4.0:
         key = "SLIP"
     if key != S.caption_key:
@@ -316,7 +319,7 @@ elif args.events:
         (f"Find the {args.target}. Things go wrong on the way.", F_TITLE, white, 40),
         ("Same mission, same robot (Unitree Go2), same autonomy stack. Two things the robot is not told about:", font(22), grey, 12),
         ("1. A spill makes the floor slippery (friction 0.15). LiDAR and camera cannot see it - the legs can.", font(22), grey, 12),
-        ("2. A shutter closes across the route while the robot is walking towards it, and reopens later.", font(22), grey, 12),
+        ("2. A shutter comes down across a passage while the robot is walking nearby.", font(22), grey, 12),
         ("Leg odometry + robot_localization EKF  -  FAST-LIO2  -  online traversability map  -  Nav2 replanning  -  ROS 2", font(20), (120, 120, 120), 12),
     ]), 7.0)
 else:
@@ -365,6 +368,7 @@ if args.summary:
     end += [(f"{e['event']}:  {e['after_s']} s after the shutter moved", font(22), grey, 10) for e in s.get("events", []) if "after_s" in e]
 else:
     end += [(S.report, font(26, True), white, 22)]
+end += [(n, font(22), (200, 200, 120), 10) for n in args.note]
 end += [("", font(10), grey, 20),
         ("Isaac Sim / Isaac Lab  -  FAST-LIO2  -  Nav2 (NavFn + MPPI)  -  YOLO-World  -  ROS 2 Jazzy", font(20), grey, 10),
         ("Simulation only. Positions are checked against simulator ground truth, which the robot never sees.", font(18), (120, 120, 120), 0)]

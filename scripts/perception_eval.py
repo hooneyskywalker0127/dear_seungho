@@ -38,9 +38,12 @@ p.add_argument("bags", nargs="+")
 p.add_argument("--target", default="red bag")
 p.add_argument("--confirm", type=int, nargs="+", default=[1, 2, 3, 5, 8, 12, 20])
 p.add_argument("--out", default=None)
+p.add_argument("--conf-floor", type=float, default=0.15, help="검출기를 돌릴 때의 최저 신뢰도. 정밀도-재현율 곡선을 그리려면 0.01 처럼 낮게")
+p.add_argument("--pr", default=None, help="정밀도-재현율 곡선 PNG (docs/img/...). --conf-floor 를 낮춰서 쓴다")
 args = p.parse_args()
 COLOR, NOUN = parse_target(args.target)
 MAX_DIST, NEAR = 6.0, 1.0
+CONF = 0.15   # 노드가 쓰는 검출 신뢰도 임계값 (detect_fuse_node 의 conf). 아래 수치는 전부 이 값 기준
 CACHE = "/mnt/data2/dear_seungho/cache"
 
 
@@ -66,7 +69,7 @@ def open_bag(bag, topics):
 
 def detect(bag):
     """bag -> {"frames": [(시각ns, [(종류, 점수, 색 일치, 카메라 좌표 위치)])], "gt": ..., "slam": ..., "static": ..., "K": ..., "info": ...}"""
-    cache = os.path.join(CACHE, os.path.basename(os.path.normpath(bag)) + f"_{NOUN}.pkl")
+    cache = os.path.join(CACHE, os.path.basename(os.path.normpath(bag)) + f"_{NOUN}" + ("" if args.conf_floor == 0.15 else f"_c{args.conf_floor}") + ".pkl")
     if os.path.exists(cache):
         return pickle.load(open(cache, "rb"))
     import cv2
@@ -111,7 +114,7 @@ def detect(bag):
             pts_cam = clouds[stamp(m.header)] @ R_cl.T + t_cl
             uv, front = project(pts_cam, K)
             hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
-            res = model.predict(rgb[..., ::-1], conf=0.15, verbose=False)[0]
+            res = model.predict(rgb[..., ::-1], conf=args.conf_floor, verbose=False)[0]
             obs = []
             for box, cls, conf in zip(res.boxes.xyxy.cpu().numpy(), res.boxes.cls.cpu().numpy(), res.boxes.conf.cpu().numpy()):
                 x0, y0, x1, y1 = box.astype(int)
@@ -183,7 +186,8 @@ def evaluate(bag):
             blocked[ray] = np.linalg.norm(loc - cam, axis=1) < ds[ray] - 0.03
             if blocked.mean() < 0.75:
                 visible[n] = (float(dist), float(blocked.mean()))
-        frames.append((k * 1e-9, visible, [(lab, col, to_world(pc)) for lab, _, col, pc in obs]))
+        allobs = [(lab, col, to_world(pc), conf) for lab, conf, col, pc in obs]
+        frames.append((k * 1e-9, visible, [o[:3] for o in allobs if o[3] >= CONF], allobs))
 
     bag_c = props["red_bag"]
     vote = lambda o: o[0] == NOUN and (o[1] or COLOR is None)      # "빨간 가방"이라는 관측
@@ -207,6 +211,9 @@ def evaluate(bag):
                 res["by_occlusion"][name] = {
                     "frames": len(fs), "miss_rate": round(1 - float(np.mean([h for h, _ in fs])), 3),
                     "single_frame_error_m": {"median": round(float(np.median(err)), 3), "p90": round(float(np.percentile(err, 90)), 3)} if err else None}
+    res["_pr"] = [("red_bag" in f[1] and f[1]["red_bag"][0] < 3.0 and f[1]["red_bag"][1] < 0.15,
+               [(o[3], o[1], bool(np.linalg.norm(o[2] - bag_c) < NEAR)) for o in f[3] if o[0] == NOUN]) for f in frames]
+    if vis_bag:
         res["_rows"] = [(f[1]["red_bag"][0], f[1]["red_bag"][1], h,
                          [float(np.linalg.norm(o[2] - bag_c)) for o in f[2] if vote(o) and near(o, "red_bag")]) for h, f in zip(hit, vis_bag)]
     res["false_votes"] = {}
@@ -226,7 +233,7 @@ def evaluate(bag):
     t_first = seen[0] if seen else None
     for N in args.confirm:
         tracks, reported, row = Tracks(confirm=N), [], {"confirm_n": N}
-        for t, _, obs in frames:
+        for t, _, obs, _ in frames:
             for lab, col, pw in obs:
                 tr = tracks.add(pw, lab, 1.0, col)
                 if tracks.verdict(tr, NOUN, COLOR)[0] == "target" and not tr.get("rep"):
@@ -243,6 +250,7 @@ def evaluate(bag):
 
 results = [evaluate(b) for b in args.bags]
 # 모든 bag 의 "가방이 보이는 프레임"을 합쳐 가려짐 x 거리로 나눈 표
+pr = [r for res in results for r in res.pop("_pr", [])]
 rows = [r for res in results for r in res.pop("_rows", [])]
 pooled = {}
 for oname, olo, ohi in (("occlusion 0 % (0-15)", 0.0, 0.15), ("occlusion 30 % (15-45)", 0.15, 0.45), ("occlusion 60 % (45-75)", 0.45, 0.75)):
@@ -255,6 +263,47 @@ for oname, olo, ohi in (("occlusion 0 % (0-15)", 0.0, 0.15), ("occlusion 30 % (1
                 "single_frame_error_m_median": round(float(np.median(err)), 3) if err else None}
 if len(results) > 1:
     results.append({"pooled_target_visible_frames": pooled})
+if args.pr:
+    # 검출 하나 = 검출기가 "가방"이라고 한 상자 (신뢰도 t 이상). 가방 자리(1 m 이내)면 맞음, 아니면 틀림.
+    # 재현율의 분모는 "가방이 3 m 안에서 가려짐 없이 보이는 프레임". 색 확인을 켠 것과 끈 것을 따로 그린다.
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    ths = np.round(np.concatenate([[args.conf_floor], np.arange(0.05, 0.96, 0.05)]), 2)
+    ths = ths[ths >= args.conf_floor]
+    n_pos = sum(v for v, _ in pr)
+    table = {"positives_frames": int(n_pos), "frames": len(pr), "curves": {}}
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12.5, 4.8))
+    for name, use_color in (("class only (YOLO-World says 'bag')", False), ("class + colour check (what the node uses)", True)):
+        pts = []
+        for t in ths:
+            ok = lambda o: o[0] >= t and (o[1] or not use_color)
+            tp = sum(any(ok(o) and o[2] for o in obs) for v, obs in pr if v)
+            det_tp = sum(ok(o) and o[2] for _, obs in pr for o in obs)
+            det_fp = sum(ok(o) and not o[2] for _, obs in pr for o in obs)
+            pts.append({"threshold": float(t), "recall": round(tp / max(n_pos, 1), 3),
+                        "precision": round(det_tp / (det_tp + det_fp), 3) if det_tp + det_fp else None, "false_detections": int(det_fp)})
+        table["curves"][name] = pts
+        k = [q for q in pts if q["precision"] is not None]
+        ax.plot([q["recall"] for q in k], [q["precision"] for q in k], "o-", ms=3, label=name)
+        cur = min(k, key=lambda q: abs(q["threshold"] - CONF))
+        ax.plot(cur["recall"], cur["precision"], "*", ms=16, color="red")
+        if use_color:
+            ax2.plot([q["threshold"] for q in pts], [q["recall"] for q in pts], "o-", ms=3, color="C1", label="recall")
+            ax3 = ax2.twinx()
+            ax3.bar([q["threshold"] for q in pts], [q["false_detections"] for q in pts], width=0.02, color="C3", alpha=0.5)
+            ax3.set_ylabel("false 'red bag' detections (count, red bars)")
+            ax2.axvline(CONF, color="red", ls="--", lw=1)
+    ax.set_xlabel("recall (target visible within 3 m, unoccluded)")
+    ax.set_ylabel("precision (detections labelled 'bag')")
+    ax.set_xlim(0, 1.02); ax.set_ylim(0.98, 1.001); ax.grid(alpha=0.3); ax.legend(loc="lower left", fontsize=8)
+    ax2.set_xlabel("detector confidence threshold"); ax2.set_ylabel("recall"); ax2.set_ylim(0, 1.02); ax2.grid(alpha=0.3)
+    ax2.set_title(f"Recall and false detections vs threshold (dashed = {CONF} in use)", fontsize=10)
+    ax.set_title(f"Precision-recall, y axis zoomed to 0.98-1.00 (red star = {CONF} in use)", fontsize=10)
+    fig.savefig(os.path.join(HERE, "..", args.pr), dpi=120, bbox_inches="tight")
+    results.append({"precision_recall": table})
 print(json.dumps(results, indent=2, ensure_ascii=False))
 if args.out:
     with open(os.path.join(HERE, "..", args.out), "w") as f:

@@ -137,6 +137,7 @@ class Mission(Node):
             elif self.explore_done:
                 self.report_text = "NOT FOUND: exploration finished without a confirmed target"
                 self.pub_report.publish(String(data=self.report_text))
+                self.pub_explore.publish(Bool(data=False))   # 안 끄면 복귀 중에도 탐사 노드가 목표를 보내 서로 싸운다
                 self.set_state("RETURN")
         elif self.state == "APPROACH" and xy is not None:
             # 목표에서 로봇 쪽으로 standoff 만큼 물러난 지점. 재시도 때마다 조금씩 더 물러난다.

@@ -12,6 +12,6 @@ rm -rf "$BAG"
   exec ros2 bag record -s mcap -o "$BAG" ${TOPICS:-/clock /imu /joint_states /foot_forces /gt/odom /gt/info /gt/event /tf_static /points /image_raw /camera_info} ) > /dev/null 2>&1 &
 REC=$!
 timeout ${DUR:-600} scripts/sim.sh --headless --selftest "$@" 2>&1 | grep -E "RESULT|넘어짐|셔터|걸림|Traceback|Error:"
-kill -INT $REC; wait $REC 2>/dev/null
+kill -TERM $REC; wait $REC 2>/dev/null
 scripts/kill_all.sh > /dev/null
 du -sh "$BAG" | cut -f1
