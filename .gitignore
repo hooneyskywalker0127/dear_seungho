@@ -7,3 +7,4 @@ log/
 *.bag
 ros2_ws/src/third_party/
 outputs/
+data

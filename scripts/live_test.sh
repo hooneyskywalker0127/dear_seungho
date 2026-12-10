@@ -4,6 +4,7 @@
 #   환경변수 SIM_ARGS 로 시뮬 인자 추가, BAG=<이름> 이면 rosbag 녹화, PAUSE_TRAIN=1 이면 그동안 학습 일시정지,
 #   STOP_ON_FALL=1 이면 넘어지는 즉시 끝낸다 (넘어짐 = 실패인 반복 측정에서 시간을 아낀다).
 cd "$(dirname "$0")/.."
+export DS_DATA=${DS_DATA:-$PWD/data}   # 큰 파일(rosbag, 실행 기록, 가중치, venv) 폴더
 DUR=$1; OUT=$2; shift 2
 mkdir -p "$OUT"; echo $$ > "$OUT/pid"   # 중간에 멈추려면: kill $(cat <출력폴더>/pid)
 scripts/kill_all.sh
@@ -14,7 +15,7 @@ setsid scripts/sim.sh --headless $SIM_ARGS > "$OUT/sim.log" 2>&1 &
 source /opt/ros/jazzy/setup.bash
 export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 timeout 240 bash -c 'until timeout 3 ros2 topic list 2>/dev/null | grep -q /points; do sleep 4; done' || { echo "시뮬이 안 떴다"; tail -5 "$OUT/sim.log"; exit 1; }
-[ -n "$BAG" ] && { rm -rf "/mnt/data2/dear_seungho/bags/$BAG"; setsid ros2 bag record -s mcap -o "/mnt/data2/dear_seungho/bags/$BAG" ${BAG_TOPICS:--a} > "$OUT/bag.log" 2>&1 & }
+[ -n "$BAG" ] && { rm -rf "$DS_DATA/bags/$BAG"; setsid ros2 bag record -s mcap -o "$DS_DATA/bags/$BAG" ${BAG_TOPICS:--a} > "$OUT/bag.log" 2>&1 & }
 setsid scripts/stack.sh "$@" > "$OUT/stack.log" 2>&1 &
 END=$((SECONDS + DUR))
 while [ $SECONDS -lt $END ]; do

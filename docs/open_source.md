@@ -8,18 +8,18 @@
 | 파일 | 무엇 | 출처 | 받은 날 | 상태 |
 |---|---|---|---|---|
 | `sim/policy/go2_rough.pt` (6.9MB, sha256 앞 16자리 `f2aa77bf0349c10e`) | Go2 험지 보행 정책. Isaac Lab 과제 `Isaac-Velocity-Rough-Unitree-Go2-v0`를 RSL-RL PPO로 학습한 공식 배포본. 입력: 몸통 속도·중력 방향·속도 명령·관절 상태·직전 행동·주변 높이 스캔. 출력: 12개 관절 목표 각도 | NVIDIA Isaac Lab 공식 배포. `https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/IsaacLab/PretrainedCheckpoints/rsl_rl/Isaac-Velocity-Rough-Unitree-Go2-v0/checkpoint.pt` | 2026-12-08 | 비교용으로 보관 (실제 실행에는 아래 v2를 쓴다) |
-| `sim/policy/go2_rough_v2.pt` (6.9MB, sha256 앞 16자리 `38e367b0202b6c43`) | **실제로 쓰는 Go2 보행 정책.** 위와 같은 과제를 이 PC에서 직접 학습했다. 공개본이 10cm 턱에서 들쭉날쭉하고 계단 내리막에서 굴러서 다시 학습한 것. 2단계: ① 박스 지형 최대 높이만 0.10 → 0.18m로 올려 1700회차 ② 거기서 이어서 계단(오르기·내려가기) 비중을 20%+20% → 35%+35%로 높여 2050회차까지. 그 밖의 보상·관측·네트워크는 Isaac Lab 기본 그대로, 4096개 환경 | 직접 학습. 명령은 아래 "재학습" | 2026-12-09 | 사용 중 |
-| `sim/policy/go2_rough_v3.pt` (6.9MB, sha256 앞 16자리 `1400956d3b85ff56`) | Go2 보행 정책 **후보**. v2에서 이어서 같은 계단 위주 설정으로 2600회차까지 더 학습한 것. 계단 내리막만 잰 시험에서 8번 중 8번 무낙상(v2는 6번)이지만, 전체 미션 6회에서는 v2보다 낫다고 확인되지 않아 기본값으로 바꾸지 않았다. `scripts/sim.sh --policy sim/policy/go2_rough_v3.pt` 로 쓴다 | 직접 학습 (v2 재학습 2단계를 2600회차까지 연장) | 2026-12-09 | 후보 (기본값 아님) |
+| `sim/policy/go2_rough_v2.pt` (6.9MB, sha256 앞 16자리 `38e367b0202b6c43`) | 이전 기본 Go2 보행 정책 (지금은 비교용, 13회 반복 측정에 쓴 것). 위와 같은 과제를 이 PC에서 직접 학습했다. 공개본이 10cm 턱에서 들쭉날쭉하고 계단 내리막에서 굴러서 다시 학습한 것. 2단계: ① 박스 지형 최대 높이만 0.10 → 0.18m로 올려 1700회차 ② 거기서 이어서 계단(오르기·내려가기) 비중을 20%+20% → 35%+35%로 높여 2050회차까지. 그 밖의 보상·관측·네트워크는 Isaac Lab 기본 그대로, 4096개 환경 | 직접 학습. 명령은 아래 "재학습" | 2026-12-09 | 비교용으로 보관 |
+| `sim/policy/go2_rough_v3.pt` (6.9MB, sha256 앞 16자리 `1400956d3b85ff56`) | **실제로 쓰는 Go2 보행 정책 (기본값, 2026-12-10부터).** v2에서 이어서 같은 계단 위주 설정으로 2600회차까지 더 학습한 것. 계단 내리막만 잰 시험에서 16번 중 16번 무낙상(v2는 13번). 20회 반복 측정(`docs/results/runs_v3.md`)에 쓴 것. v2로 돌리려면 `scripts/sim.sh --policy sim/policy/go2_rough_v2.pt` | 직접 학습 (v2 재학습 2단계를 2600회차까지 연장) | 2026-12-09 | 사용 중 (기본값) |
 | `sim/policy/anymal_d_rough.pt` (6.9MB) | ANYmal-D 험지 보행 정책 (이종 협업의 두 번째 로봇). Isaac Lab 과제 `Isaac-Velocity-Rough-Anymal-D-v0`의 공식 배포본을 그대로 쓴다 | NVIDIA Isaac Lab 공식 배포. 주소는 Go2 공개본과 같은 폴더의 `Isaac-Velocity-Rough-Anymal-D-v0/checkpoint.pt` | 2026-12-09 | 사용 중 |
-| `yolov8s-worldv2.pt` (`/mnt/data2/dear_seungho/weights/`, 레포 밖) | YOLO-World v2 small. 문장으로 지정한 물체를 찾는 오픈 어휘 검출기 | Ultralytics가 첫 실행 때 자동으로 내려받음 | 2026-12-09 | 사용 중 |
+| `yolov8s-worldv2.pt` (`data/weights/`, 레포 밖) | YOLO-World v2 small. 문장으로 지정한 물체를 찾는 오픈 어휘 검출기 | Ultralytics가 첫 실행 때 자동으로 내려받음 | 2026-12-09 | 사용 중 |
 | CLIP 텍스트 인코더 (ViT-B/32) | YOLO-World가 문장을 벡터로 바꿀 때 사용 | `ultralytics/CLIP` 패키지가 자동으로 내려받음 | 2026-12-09 | 사용 중 |
 
 재학습 (Go2):
 
 ```bash
 cd <레포>   # 로그가 logs/ 아래에 쌓인다
-PY=~/miniconda3/envs/env_isaaclab/bin/python
-TRAIN=~/IsaacLab/scripts/reinforcement_learning/rsl_rl/train.py
+PY=${ISAACLAB_ENV:-~/miniconda3/envs/env_isaaclab}/bin/python   # Isaac Lab conda 환경
+TRAIN=${ISAACLAB_DIR:-~/IsaacLab}/scripts/reinforcement_learning/rsl_rl/train.py   # Isaac Lab 소스를 받은 폴더
 T=env.scene.terrain.terrain_generator.sub_terrains
 # 1단계: 박스 높이만 올려 1700회차 (RTX 5080에서 약 1시간 40분)
 $PY $TRAIN --task Isaac-Velocity-Rough-Unitree-Go2-v0 --headless --num_envs 4096 --max_iterations 1700 \
@@ -53,7 +53,7 @@ curl -f -o sim/policy/go2_rough.pt \
 | FAST-LIO2 | LiDAR-관성 SLAM | https://github.com/hku-mars/FAST_LIO (ROS2 브랜치) | 커밋 `cc3c9e8` + 우리 패치(`ros2_ws/patches/fast_lio_no_livox_jazzy.patch`: Livox 의존성 제거, Jazzy 빌드, 시작 시 중력 정렬 옵션) | GPL-2.0 | 사용 중. `scripts/fetch_third_party.sh`로 받는다 |
 | KISS-ICP | LiDAR만 쓰는 SLAM. FAST-LIO2와의 비교 기준 (`scripts/slam_compare.py`) | https://github.com/PRBonn/kiss-icp | 1.3.0 (pip) | MIT | 비교 실험에 사용 |
 | YOLO-World (Ultralytics 구현) | 문장으로 지정하는 물체 검출 | https://github.com/ultralytics/ultralytics , 원 논문 구현 https://github.com/AILab-CVC/YOLO-World | ultralytics 8.4.230, torch 2.15 (cu13) | AGPL-3.0 | 사용 중 (별도 venv) |
-| evo | 궤적 오차(ATE) 평가. 우리 스크립트 `scripts/eval_ate.py` 결과와 교차 확인용 | https://github.com/MichaelGrupp/evo | pip 최신 (`/mnt/data2/dear_seungho/venv_evo`) | GPL-3.0 | 교차 확인에 사용 |
+| evo | 궤적 오차(ATE) 평가. 우리 스크립트 `scripts/eval_ate.py` 결과와 교차 확인용 | https://github.com/MichaelGrupp/evo | pip 최신 (`data/venv_evo`) | GPL-3.0 | 교차 확인에 사용 |
 | isaac-go2-ros2 | Isaac Lab Go2를 ROS2에 잇는 구조의 선례 | https://github.com/Zhefan-Xu/isaac-go2-ros2 | — | 확인 필요 | 참고만 (코드 복사 없음) |
 | go2_omniverse | 위와 같음 | https://github.com/abizovnuralem/go2_omniverse | — | 확인 필요 | 참고만 (코드 복사 없음) |
 | elevation_mapping_cupy | 높이 지도·주행 가능성 분석의 선례 | https://github.com/leggedrobotics/elevation_mapping_cupy | — | MIT | 참고만 |

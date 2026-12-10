@@ -17,7 +17,7 @@
 | Isaac | conda `env_isaaclab` (Python 3.11): Isaac Sim 5.1.0 + Isaac Lab 2.3.2 (`~/IsaacLab`) |
 | (참고) | `~/IsaacLab3`는 Isaac Lab 3.0/Newton 실험용. **이 프로젝트에선 안 쓴다.** |
 | ROS2 | Jazzy (`/opt/ros/jazzy`, Python 3.12). 설치됨: nav2_bringup, slam_toolbox, robot_localization, vision_msgs |
-| 디스크 | **루트(/)는 14GB만 남음.** 로그·rosbag·모델·영상은 `/mnt/data2/dear_seungho/` (1.7TB 여유)에 둔다 |
+| 디스크 | **루트(/)는 14GB만 남음.** 로그·rosbag·모델·영상은 레포의 `data/`(`DS_DATA`, 처음 만든 PC에서는 `/mnt/data2/dear_seungho/` 로 가는 링크)에 둔다 |
 
 주의: Isaac(Python 3.11)과 ROS2 Jazzy(Python 3.12)는 파이썬 버전이 다르다.
 Isaac 프로세스에서는 시스템 ROS를 source 하지 않고 Isaac Sim 내장 ROS2 브리지(`isaacsim.ros2.bridge`, 내장 Jazzy 라이브러리)를 쓴다.
@@ -132,7 +132,7 @@ docs/                결과 표, 그림
 | 걷는 진동으로 SLAM 표류 | IMU 결합 SLAM 사용, 계단 구간 속도 제한 |
 | 계단이 costmap에서 장애물로 보임 | 단차 임계값을 로봇별 파라미터로 두고 계단 단 높이보다 크게 설정 |
 | 16GB VRAM에 시뮬 + 검출기 동시 적재 | 검출기는 작은 모델, 낮은 주기(2~5Hz) |
-| 루트 디스크 부족 | 큰 파일은 전부 `/mnt/data2/dear_seungho/` |
+| 루트 디스크 부족 | 큰 파일은 전부 `data/` (큰 디스크로 가는 링크) |
 
 ## 7. 확장 후보 (기본 미션 완주 뒤, 위에서부터)
 

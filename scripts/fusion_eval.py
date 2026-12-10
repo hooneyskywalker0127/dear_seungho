@@ -5,7 +5,7 @@
 카메라-LiDAR 외부 파라미터(캘리브레이션)에 일부러 오차를 넣어 민감도도 잰다.
 
     source /opt/ros/jazzy/setup.bash
-    /mnt/data2/dear_seungho/venv/bin/python scripts/fusion_eval.py <bag> [--until 시뮬초] \
+    data/venv/bin/python scripts/fusion_eval.py <bag> [--until 시뮬초] \
         [--yaw-err 0 1 2 5] [--shift-err 0.0] [--out docs/results/fusion.json]
 
 --yaw-err   카메라-LiDAR 회전 오차 [도] (카메라 세로축 기준). 여러 값을 주면 각각 평가한다.
@@ -27,6 +27,7 @@ from rclpy.serialization import deserialize_message
 from rosidl_runtime_py.utilities import get_message
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.environ.get("DS_DATA", os.path.join(HERE, "../data"))   # 큰 파일(rosbag, 가중치, 캐시) 폴더
 sys.path.insert(0, os.path.join(HERE, "../ros2_ws/src/seungho/seungho"))
 from detect_fuse_node import OTHER_CLASSES, Tracks, box_to_point, color_fraction, parse_target, project  # noqa: E402
 from eval_node import rigid_align  # noqa: E402
@@ -102,8 +103,8 @@ props = {n: np.array(v) for n, v in info["props"].items()}
 # ---- 3. 검출 한 번만 돌려 두고, 퓨전은 캘리브레이션 오차별로 반복 ---------------
 from ultralytics import YOLOWorld  # noqa: E402
 
-os.makedirs("/mnt/data2/dear_seungho/weights", exist_ok=True)
-os.chdir("/mnt/data2/dear_seungho/weights")
+os.makedirs(os.path.join(DATA, "weights"), exist_ok=True)
+os.chdir(os.path.join(DATA, "weights"))
 color, noun = parse_target(args.target)
 classes = [noun] + [c for c in OTHER_CLASSES if c != noun]
 model = YOLOWorld("yolov8s-worldv2.pt")

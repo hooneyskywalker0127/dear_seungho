@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """반복 실행 묶음에서 실행마다 "무슨 일이 있었나"의 근거를 뽑는다 (실패 원인 분류용).
 
-    scripts/failure_report.py /mnt/data2/dear_seungho/runs/batch_<이름> [--all]
+    scripts/failure_report.py data/runs/batch_<이름> [--all]
 
 실행별로: 결과, 미션 상태 전이, 넘어진 위치(시뮬 로그), 25초 넘게 멈춰 있던 자리(정답 궤적),
 Nav2 오류 종류별 횟수, 취소·실패한 탐사 목표 수. 기본은 실패한 실행만, --all 이면 전부.

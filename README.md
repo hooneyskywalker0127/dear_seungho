@@ -92,14 +92,16 @@ Isaac Sim (Isaac Lab)                         ROS 2 Jazzy
 
 준비물: Isaac Sim 5.1 + Isaac Lab 2.3.2 (conda `env_isaaclab`), ROS 2 Jazzy + Nav2, NVIDIA GPU.
 
+경로는 환경변수 두 개로 정한다. `ISAACLAB_ENV` 는 Isaac Lab conda 환경 폴더(기본 `~/miniconda3/envs/env_isaaclab`), `DS_DATA` 는 rosbag·실행 기록·검출기 가중치·venv 를 두는 폴더(기본 레포의 `data/`, 커밋되지 않음. 큰 디스크로 가는 링크여도 된다).
+
 ```bash
 # 1. 외부 소스(FAST-LIO2) 받아서 빌드
 scripts/fetch_third_party.sh
 cd ros2_ws && source /opt/ros/jazzy/setup.bash && colcon build --symlink-install && cd ..
 
 # 2. 검출기용 파이썬 환경 (시스템 ROS 패키지를 같이 쓰는 venv)
-python3 -m venv --system-site-packages /mnt/data2/dear_seungho/venv
-/mnt/data2/dear_seungho/venv/bin/pip install "numpy<2" torch torchvision ultralytics "git+https://github.com/ultralytics/CLIP.git"
+python3 -m venv --system-site-packages data/venv
+data/venv/bin/pip install "numpy<2" torch torchvision ultralytics "git+https://github.com/ultralytics/CLIP.git"
 
 # 3. 실행: 셸 두 개
 scripts/sim.sh --headless          # 셸 A (ROS를 source 하지 않은 셸)
@@ -109,7 +111,7 @@ scripts/stack.sh                   # 셸 B: SLAM + 지도 + Nav2 + 탐사 + 검�
 scripts/live_test.sh 1200 /tmp/run1
 
 # 녹화로 설명 영상 만들기 / 여러 번 돌려 통계 내기
-scripts/make_video.py /mnt/data2/dear_seungho/bags/<이름> out.mp4 --summary <summary.json>
+scripts/make_video.py data/bags/<이름> out.mp4 --summary <summary.json>
 scripts/batch_runs.sh 3 runs_single
 ```
 

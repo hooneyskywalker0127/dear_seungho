@@ -2,7 +2,7 @@
 """객체 인지 수치화 (오프라인, rosbag 직접 읽기): 오검출률, 미검출률, 확정에 드는 프레임 수와 시간, 위치 오차.
 
     source /opt/ros/jazzy/setup.bash
-    /mnt/data2/dear_seungho/venv/bin/python scripts/perception_eval.py <bag> [<bag> ...] [--out docs/results/perception.json]
+    data/venv/bin/python scripts/perception_eval.py <bag> [<bag> ...] [--out docs/results/perception.json]
 
 프레임마다 "정답으로는 무엇이 보여야 하는가"를 먼저 정한다: 시뮬 정답 자세로 물체 중심을 카메라에 투영해
 화면 안이고 6 m 이내인 물체에 대해, 물체 상자 안에 고르게 찍은 점들 중 벽·바닥·가림판에 가려 안 보이는
@@ -13,7 +13,7 @@
   확정 N     같은 자리 관측이 N번 쌓여야 목표로 확정한다. N을 바꿔 가며 확정까지 걸린 시간,
              확정 순간의 위치 오차, 잘못 확정된 목표 수를 본다 (정확도와 속도의 맞바꿈)
 위치는 SLAM 자세(/tf)가 bag 에 있으면 그것으로, 없으면 정답 자세로 지도에 올린다 (없을 때는 퓨전만의 오차).
-검출 결과는 bag 별로 /mnt/data2/dear_seungho/cache 에 저장해 다시 돌릴 때 재사용한다.
+검출 결과는 bag 별로 data/cache 에 저장해 다시 돌릴 때 재사용한다.
 """
 
 import argparse
@@ -28,6 +28,7 @@ from rclpy.serialization import deserialize_message
 from rosidl_runtime_py.utilities import get_message
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.environ.get("DS_DATA", os.path.join(HERE, "../data"))   # 큰 파일(rosbag, 가중치, 캐시) 폴더
 sys.path.insert(0, os.path.join(HERE, "../ros2_ws/src/seungho/seungho"))
 sys.path.insert(0, os.path.join(HERE, "../sim"))
 from detect_fuse_node import OTHER_CLASSES, Tracks, box_to_point, color_fraction, parse_target, project  # noqa: E402
@@ -44,7 +45,7 @@ args = p.parse_args()
 COLOR, NOUN = parse_target(args.target)
 MAX_DIST, NEAR = 6.0, 1.0
 CONF = 0.15   # 노드가 쓰는 검출 신뢰도 임계값 (detect_fuse_node 의 conf). 아래 수치는 전부 이 값 기준
-CACHE = "/mnt/data2/dear_seungho/cache"
+CACHE = os.path.join(DATA, "cache")
 
 
 def quat_R(x, y, z, w):
@@ -76,9 +77,9 @@ def detect(bag):
     from ultralytics import YOLOWorld
 
     out = {"frames": [], "gt": [], "slam": {}, "static": {}, "K": None, "info": None}
-    os.makedirs("/mnt/data2/dear_seungho/weights", exist_ok=True)
+    os.makedirs(os.path.join(DATA, "weights"), exist_ok=True)
     cwd = os.getcwd()
-    os.chdir("/mnt/data2/dear_seungho/weights")
+    os.chdir(os.path.join(DATA, "weights"))
     classes = [NOUN] + [c for c in OTHER_CLASSES if c != NOUN]
     model = YOLOWorld("yolov8s-worldv2.pt")
     model.set_classes(classes)

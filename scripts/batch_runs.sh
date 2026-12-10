@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # 같은 미션을 N번 반복 실행하고 결과를 표로 모은다 (ROS2 기반 구동 테스트·성능 검증).
 #   scripts/batch_runs.sh <횟수> <이름> [스택 인자...]
-# 실행별 요약은 /mnt/data2/dear_seungho/runs/ 에, 모은 표는 docs/results/<이름>.md 에 남는다.
+# 실행별 요약은 $DS_DATA/runs/ 에, 모은 표는 docs/results/<이름>.md 에 남는다.
 # 환경변수: DUR(실행당 최대 초, 기본 1200), SIM_ARGS, PAUSE_TRAIN
 cd "$(dirname "$0")/.."
+export DS_DATA=${DS_DATA:-$PWD/data}   # 큰 파일(rosbag, 실행 기록, 가중치, venv) 폴더
 N=$1; NAME=$2; shift 2
 BASE_ARGS=$SIM_ARGS
-RUNS=/mnt/data2/dear_seungho/runs
+RUNS=$DS_DATA/runs
 mkdir -p docs/results "$RUNS/batch_$NAME"
 for i in $(seq 1 "$N"); do
   echo "=== 실행 $i / $N ==="

@@ -3,7 +3,7 @@
 시뮬 정답과 비교한다. 구간(미로 / 턱·잔해 / 계단)별 오차도 낸다.
 
     source /opt/ros/jazzy/setup.bash
-    /mnt/data2/dear_seungho/venv/bin/python scripts/slam_compare.py <bag> [--out docs/results/slam.json]
+    data/venv/bin/python scripts/slam_compare.py <bag> [--out docs/results/slam.json]
 
 오차 = 궤적 전체를 정답에 강체 정렬(회전+이동)한 뒤의 위치 오차 RMSE (표준 ATE).
 """

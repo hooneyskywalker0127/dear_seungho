@@ -58,7 +58,7 @@ def generate_launch_description():
         ours("explore_node", condition=IfCondition(mission)),
         # 검출기는 torch 가 필요해 별도 파이썬 환경으로 실행한다 (docs/open_source.md 참고)
         ours("detect_fuse_node", {"target": LaunchConfiguration("target")},
-             prefix=os.environ.get("DS_VENV", "/mnt/data2/dear_seungho/venv") + "/bin/python",
+             prefix=os.environ.get("DS_VENV", os.environ.get("DS_DATA", "data") + "/venv") + "/bin/python",
              condition=IfCondition(LaunchConfiguration("detect"))),
         # 협업(team:=true)이면 정찰 로봇은 목표 보고 뒤 지원 로봇이 도착할 때까지 현장에서 기다린다
         ours("mission_node", {"wait_for": PythonExpression(["'/b/mission/state' if '", team, "' == 'true' else ''"])},

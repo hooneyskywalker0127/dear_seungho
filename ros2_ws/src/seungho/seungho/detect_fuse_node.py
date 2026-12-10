@@ -137,7 +137,7 @@ def main():
             self.max_dist = self.declare_parameter("max_dist", 6.0).value
             self.min_box = self.declare_parameter("min_box_px", 16).value
             weights = self.declare_parameter("weights", "yolov8s-worldv2.pt").value
-            wdir = self.declare_parameter("weights_dir", "/mnt/data2/dear_seungho/weights").value
+            wdir = self.declare_parameter("weights_dir", os.path.join(os.environ.get("DS_DATA", os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../../../data")), "weights")).value
             os.makedirs(wdir, exist_ok=True)
             os.chdir(wdir)  # 가중치는 여기로 내려받는다
             self.classes = [self.noun] + [c for c in OTHER_CLASSES if c != self.noun]

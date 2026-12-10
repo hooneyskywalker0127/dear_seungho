@@ -3,7 +3,7 @@
 
     scripts/repeat_stats.py
 입력: docs/results/leg_odom_runs/<바닥>_seed<n>_slip_<true|false>.json  (scripts/leg_odom_repeat.sh)
-      /mnt/data2/dear_seungho/runs/batch_runs_event/run*.json            (돌발 상황 미션 반복)
+      data/runs/batch_runs_event/run*.json            (돌발 상황 미션 반복)
 """
 import glob
 import json
@@ -12,6 +12,7 @@ import os
 import numpy as np
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+DATA = os.environ.get("DS_DATA", os.path.join(HERE, "data"))
 ms = lambda v, d=2: f"{np.mean(v):.{d}f} ± {np.std(v):.{d}f}" if len(v) else "-"
 out = ["# 반복 측정 (평균 ± 표준편차)", ""]
 
@@ -30,7 +31,7 @@ for mu, name in (("dry", "마른 바닥"), ("0.15", "마찰 0.15"), ("0.08", "�
                f"{ms(g(on, 'ekf_position', 'final_error_m'))} | {ms(g(off, 'ekf_position', 'final_error_m'))} | "
                f"{ms(g(on, 'ekf_position', 'path_ratio'), 3)} | {ms(g(off, 'ekf_position', 'path_ratio'), 3)} |")
 
-runs = [json.load(open(f)) for f in sorted(glob.glob("/mnt/data2/dear_seungho/runs/batch_runs_event/run*.json"))]
+runs = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(DATA, "runs/batch_runs_event/run*.json")))]
 if runs:
     ev = lambda r, name: [e["after_s"] for e in r.get("events", []) if e["event"] == name][:1]
     ok = [r for r in runs if r.get("success")]

@@ -54,7 +54,7 @@ def main():
     class Eval(Node):
         def __init__(self):
             super().__init__("eval")
-            root = self.declare_parameter("out_dir", "/mnt/data2/dear_seungho/runs").value
+            root = self.declare_parameter("out_dir", os.path.join(os.environ.get("DS_DATA", os.path.join(os.path.dirname(os.path.realpath(__file__)), "../../../../data")), "runs")).value
             self.dir = os.path.join(root, time.strftime("%Y%m%d_%H%M%S"))
             os.makedirs(self.dir, exist_ok=True)
             self.csv = open(os.path.join(self.dir, "traj.csv"), "w")

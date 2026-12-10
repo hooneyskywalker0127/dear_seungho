@@ -17,7 +17,7 @@ Isaac 시뮬레이터에서 Unitree Go2가 미로형 2층 창고를 탐사해 "�
 - **판단 기준은 공고다.** 사용자가 자리에 없으면 공고 세 항목에 도움이 되는 쪽으로 스스로 판단해 계속 진행한다.
 - **기술 스택은 이 분야에서 메이저한 오픈소스를 우선한다** (취업에 유리하다는 사용자 판단). 쓴 오픈소스와 체크포인트는 `docs/open_source.md`에 기록한다.
 - Isaac은 헤드리스로 돌린다. 실행 뒤 프로세스가 끝났는지(`pgrep -af run_sim.py`), GPU·RAM이 남는지 확인한다. 멈춘 채 시간을 버리지 않게 한다 (selftest는 15초 정체 시 자동 종료).
-- 큰 파일(로그, rosbag, 영상)은 `/mnt/data2/dear_seungho/`에 둔다 (이건 사용자 규칙이 아니라 작업자 판단: 루트 디스크가 14GB만 남았다). 레포에 커밋하지 않는다.
+- 큰 파일(로그, rosbag, 영상)은 레포의 `data/`(환경변수 `DS_DATA`, 커밋 안 됨)에 둔다. 처음 만든 PC에서는 `data` 가 `/mnt/data2/dear_seungho/` 로 가는 링크다 (이건 사용자 규칙이 아니라 작업자 판단: 루트 디스크가 14GB만 남았다). 레포에 커밋하지 않는다.
 - **로봇 물리에 편법 금지.** 균형을 잡아 주는 힘, 순간이동, 넘어진 뒤 자동으로 세우기, 마찰·질량 조작 같은 것을 쓰지 않는다. 넘어지면 그 실행은 실패다. (사용자 지시, 2026-12-09)
 - **물체는 기본 도형 말고 Isaac 내부 실물 에셋을 쓴다** (가방, 소화기, 창고 소품). 리얼해야 한다.
 - **다 끝나면 `abstract.md`를 만든다.** 면접 대비용. "이것만 알면 이 프로젝트를 내가 한 것처럼 말할 수 있다" 기준의 짧은 줄글.
@@ -37,7 +37,7 @@ Isaac 시뮬레이터에서 Unitree Go2가 미로형 2층 창고를 탐사해 "�
 
 - Isaac 쪽: conda `env_isaaclab` (Isaac Sim 5.1 + Isaac Lab 2.3.2, Python 3.11). 실행은 `scripts/sim.sh` (환경변수까지 설정해 줌).
 - ROS2 쪽: Jazzy (Python 3.12). 실행은 `scripts/stack.sh`. **Isaac을 띄우는 셸에서는 ROS를 source 하지 말 것** (파이썬 버전 충돌).
-- 검출기(YOLO-World)용 파이썬 환경: `/mnt/data2/dear_seungho/venv` (시스템 패키지 공유 + torch cu13 + ultralytics). launch 파일이 이 파이썬으로 검출 노드를 띄운다.
+- 검출기(YOLO-World)용 파이썬 환경: `data/venv` (만드는 법은 README 실행 절) (시스템 패키지 공유 + torch cu13 + ultralytics). launch 파일이 이 파이썬으로 검출 노드를 띄운다.
 - sudo 불가(비밀번호 필요). apt 설치가 필요한 것은 소스 빌드나 pip로 해결한다.
 - 자세한 표는 `plan.md` 1절, 쓴 오픈소스·체크포인트는 `docs/open_source.md`.
 
@@ -112,9 +112,9 @@ for f in ros2_ws/src/seungho/seungho/*_node.py; do python3 $f; done   # 노드�
 | **team6** | **성공** |
 | 1차 반복 3회 | 난간 옆 넘어짐 1, 계단 앞 주저앉음 1 → 장애물 여유 거리 확대(반경 0.35, 팽창 0.7), 주저앉음 복구 |
 
-rosbag은 `/mnt/data2/dear_seungho/bags/` 에 근거가 되는 세 개만 남겼다 (mission2: 퓨전·SLAM 분석용, mission10: 단일 로봇 영상, team6: 협업 영상. 합쳐 약 110GB). 실패한 실행의 녹화는 지웠다. **`BAG=` 으로 전체 토픽을 녹화하면 실행당 20~60GB가 쌓이니 필요할 때만 켠다.** 실행 요약은 `/mnt/data2/dear_seungho/runs/`.
+rosbag은 `data/bags/` 에 근거가 되는 세 개만 남겼다 (mission2: 퓨전·SLAM 분석용, mission10: 단일 로봇 영상, team6: 협업 영상. 합쳐 약 110GB). 실패한 실행의 녹화는 지웠다. **`BAG=` 으로 전체 토픽을 녹화하면 실행당 20~60GB가 쌓이니 필요할 때만 켠다.** 실행 요약은 `data/runs/`.
 
-계단 내리막 점검 도구: `scripts/descend_test.sh <횟수> [정책.pt]`. 지금 정책(2050회차)의 기준선은 8번 중 6번 무낙상 (2026-12-09 08:40 측정).
+계단 내리막 점검 도구: `scripts/descend_test.sh <횟수> [정책.pt]`. 기준선은 v3 16번 중 16번, v2 16번 중 13번 무낙상 (2026-12-10 측정).
 
 ### 알게 된 것 / 함정 (중요)
 
@@ -159,7 +159,7 @@ rosbag은 `/mnt/data2/dear_seungho/bags/` 에 근거가 되는 세 개만 남겼
 - `scripts/kill_all.sh` 는 `leg_odom_node` 도 죽인다. `scripts/leg_odom_replay.sh` 와 시뮬 실행을 동시에 돌리지 말 것.
 - 백그라운드로 띄운 `ros2 bag record` 는 SIGINT 를 무시한다. SIGTERM 으로 끝낸다 (재생 스크립트가 1시간 반 걸려 있었다).
 - 기다리는 명령에 `pgrep -f "scripts/live_test.sh"` 처럼 쓰면 그 셸 자신이 걸려 영원히 안 끝난다. `[l]ive_test.sh` 로 쓴다.
-- 인지 평가(`scripts/perception_eval.py`)는 venv 파이썬으로 돌린다 (trimesh, rtree 필요). 검출 결과는 `/mnt/data2/dear_seungho/cache` 에 저장된다.
+- 인지 평가(`scripts/perception_eval.py`)는 venv 파이썬으로 돌린다 (trimesh, rtree 필요). 검출 결과는 `data/cache` 에 저장된다.
 
 시뮬·ROS
 - Isaac Lab RayCaster의 `data.pos_w`는 센서 오프셋이 빠진 몸통 위치다. 점을 lidar_link 좌표로 내려면 몸통 좌표로 바꾼 뒤 오프셋을 빼야 한다 (FAST-LIO 평가에서 발견).

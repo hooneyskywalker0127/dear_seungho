@@ -3,8 +3,9 @@
 # Usage: scripts/run_fast_lio_bag.sh [BAG] [OUT_DIR] [RATE] [CONFIG]
 set -eo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BAG="${1:-/mnt/data2/dear_seungho/bags/selftest1}"
-OUT="${2:-/mnt/data2/dear_seungho/runs/fast_lio_$(date +%Y%m%d_%H%M%S)}"
+export DS_DATA=${DS_DATA:-$REPO/data}
+BAG="${1:-$DS_DATA/bags/selftest1}"
+OUT="${2:-$DS_DATA/runs/fast_lio_$(date +%Y%m%d_%H%M%S)}"
 RATE="${3:-3}"
 CONFIG="${4:-$REPO/ros2_ws/src/seungho/config/fast_lio.yaml}"
 
